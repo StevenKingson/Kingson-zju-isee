@@ -42,7 +42,7 @@ def build_catalogue(config):
         match = re.search(r'^#\s+(.+)$', raw, re.MULTILINE)
         title = match.group(1).strip() if match else crumbs[-1]
         parts = Path(source).parts
-        if len(parts) == 5 and parts[0] == 'course' and parts[1] in ('year1', 'year2') and parts[-1] == 'index.md':
+        if len(parts) == 5 and parts[0] == 'course' and re.fullmatch(r'year[1-4]', parts[1]) and parts[-1] == 'index.md':
             folder = file.parent
             downloads = sum(1 for p in folder.rglob('*') if p.suffix.lower() in {'.pdf', '.docx', '.zip', '.pptx', '.xlsx', '.m', '.py'})
             summary = re.search(r'^>\s*\*\*.+?\*\*\s*·\s*(.+)$', raw, re.MULTILINE)

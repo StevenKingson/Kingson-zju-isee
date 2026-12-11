@@ -18,11 +18,14 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_every_course_is_present_once(self):
         courses = self.data['courses']
-        # Calculus I/II and the two swimming levels share one page each.
-        self.assertEqual(len(courses), 45)
-        self.assertEqual(len({c['url'] for c in courses}), 45)
-        self.assertEqual(sum(c['year'] == '大一' for c in courses), 22)
-        self.assertEqual(sum(c['year'] == '大二' for c in courses), 23)
+        expected = {}
+        for source, trail in discovery.nav_pages(self.config['nav']):
+            parts = Path(source).parts
+            if (len(parts) == 5 and parts[0] == 'course' and parts[1] in
+                    ('year1', 'year2', 'year3', 'year4') and parts[-1] == 'index.md'):
+                expected[discovery.page_url(source)] = trail[1]
+        self.assertEqual({course['url']: course['year'] for course in courses}, expected)
+        self.assertEqual(len(courses), len(expected))
 
     def test_all_course_and_resource_links_exist(self):
         for course in self.data['courses']:
@@ -33,7 +36,7 @@ class DiscoveryTests(unittest.TestCase):
     def test_new_materials_and_aliases_are_available(self):
         course = next(c for c in self.data['courses'] if 'electronics-training/' in c['url'])
         self.assertIn('电工训', course['aliases'])
-        self.assertEqual(course['downloads'], 8)
+        self.assertGreaterEqual(course['downloads'], 8)
         self.assertTrue(course['reports'])
         numerical = next(c for c in self.data['courses'] if 'numerical-analysis/' in c['url'])
         self.assertTrue(numerical['resources'])

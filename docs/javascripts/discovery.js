@@ -204,7 +204,8 @@
     function updateYears() {
       for (const button of yearGroup.children) button.setAttribute("aria-pressed", String(button.dataset.year === filters.year));
     }
-    for (const [value, text] of [["", "全部学年"], ["大一", "大一"], ["大二", "大二"]]) {
+    const years = [...new Set(data.courses.map((course) => course.year))];
+    for (const [value, text] of [["", "全部学年"], ...years.map((year) => [year, year])]) {
       const button = make("button", "", text); button.type = "button"; button.dataset.year = value;
       button.addEventListener("click", () => { filters.year = value; visible = 12; updateCategories(); updateYears(); render(); }, {signal: pageEvents.signal});
       yearGroup.append(button);

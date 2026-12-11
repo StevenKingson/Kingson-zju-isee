@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
+import json
 from pathlib import Path
 import os
 import shutil
@@ -15,6 +16,13 @@ REMOTE = "https://github.com/StevenKingson/Kingson-zju-isee.git"
 WEBSITE = "https://stevenkingson.github.io/Kingson-zju-isee/"
 ACTIONS = "https://github.com/StevenKingson/Kingson-zju-isee/actions"
 CHINA_TIME = timezone(timedelta(hours=8))
+GENERATED = {
+    "docs/assets/gallery.json",
+    "docs/assets/music/playlist.json",
+    "docs/acg/diary/index.md",
+    "docs/changelog/index.md",
+    "网站操作指南.html",
+}
 
 
 class UploadError(Exception):
@@ -103,22 +111,50 @@ class Publisher:
         self.run("检查并补齐网站依赖", [python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "-r", "requirements.txt"])
         return python
 
-    def build(self, python):
-        self.env["SITE_URL"] = WEBSITE
+    def build(self, python, preview_url=None):
+        self.env["SITE_URL"] = preview_url or WEBSITE
         self.run("更新画集目录", [python, "scripts/update-gallery.py"])
         self.run("更新 BGM 曲库", [python, "scripts/update-music.py"])
         self.run("更新追番目录", [python, "scripts/update-watchlist.py"])
-        self.run("补充更新日志", [python, "scripts/update-changelog.py"])
-        self.run("生成可双击阅读的操作指南", [python, "scripts/build-guide.py"])
-        self.run("检查并构建网站", [python, "-m", "mkdocs", "build", "--strict"])
+        arguments = [python, "-m", "mkdocs", "build", "--strict"]
+        if preview_url:
+            arguments.extend(["--site-dir", str(self.root / "output/manager-preview")])
+        else:
+            self.run("补充更新日志", [python, "scripts/update-changelog.py"])
+            self.run("生成可双击阅读的操作指南", [python, "scripts/build-guide.py"])
+        self.run("检查并构建网站", arguments)
 
-    def publish_changes(self):
+    def changed_files(self):
+        tracked = self.capture(["diff", "--no-renames", "--name-only", "-z", "HEAD"]).stdout
+        staged = self.capture(["diff", "--cached", "--no-renames", "--name-only", "-z"]).stdout
+        added = self.capture(["ls-files", "--others", "--exclude-standard", "-z"]).stdout
+        return set((tracked + staged + added).split("\0")) - {""}
+
+    def publish_changes(self, reviewed=None):
         # Fetch first: stop before staging or committing if GitHub has new work.
         self.run("检查 GitHub 上是否有其他更新", [self.git, "fetch", "origin", "main"])
         ancestor = self.capture(["merge-base", "--is-ancestor", "origin/main", "HEAD"], allowed=(0, 1))
         if ancestor.returncode:
             raise UploadError("GitHub 上有本机尚未包含的提交，已停止。请先同步这些更新；程序不会覆盖远程内容。")
-        self.run("保存本次新增、修改和删除", [self.git, "add", "--all", "--", "."])
+        if reviewed is None:
+            self.run("保存本次新增、修改和删除", [self.git, "add", "--all", "--", "."])
+        else:
+            paths = self.changed_files()
+            if paths - (reviewed | GENERATED):
+                raise UploadError("上传期间发现新的未审阅文件。请重新打开上传清单。")
+            if paths:
+                # NUL-separated literal paths support Unicode and long import lists.
+                pathspec = self.root / "output/manager-git-paths"
+                pathspec.parent.mkdir(exist_ok=True)
+                pathspec.write_bytes(("\0".join(sorted(paths)) + "\0").encode("utf-8"))
+                try:
+                    self.run("保存本次审阅的文件", [self.git, "--literal-pathspecs", "add", "--all",
+                        f"--pathspec-from-file={pathspec}", "--pathspec-file-nul"])
+                finally:
+                    pathspec.unlink(missing_ok=True)
+            staged = self.capture(["diff", "--cached", "--no-renames", "--name-only", "-z"]).stdout
+            if (set(staged.split("\0")) - {""}) - paths:
+                raise UploadError("Git 暂存区刚有变化。请重新打开上传清单。")
         changes = self.capture(["diff", "--cached", "--quiet"], allowed=(0, 1))
         if changes.returncode:
             stamp = datetime.now(CHINA_TIME).strftime("%Y-%m-%d %H:%M:%S")
@@ -156,7 +192,10 @@ def upload_lock(path):
 
 def main():
     parser = argparse.ArgumentParser(description="检查并上传 KING桑的个人网站")
-    parser.add_argument("--check-only", action="store_true", help="只更新目录并构建检查，不提交或推送")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check-only", action="store_true", help="只更新目录并构建检查，不提交或推送")
+    mode.add_argument("--preview-port", type=int, help="构建网站管理器的本机预览")
+    mode.add_argument("--reviewed-files", type=Path, help="仅发布网站管理器已审阅的改动")
     args = parser.parse_args()
     output = ROOT / "output"
     output.mkdir(exist_ok=True)
@@ -169,22 +208,34 @@ def main():
                 reporter.say("KING桑の放课后茶会 · 一键上传")
                 reporter.say("[1/4] 检查项目、仓库和文件大小")
                 publisher = Publisher(ROOT, reporter)
-                publisher.verify_repository()
+                reviewed = None
+                if args.preview_port is None:
+                    publisher.verify_repository()
+                if args.reviewed_files:
+                    manifest = json.loads(args.reviewed_files.read_text(encoding="utf-8"))
+                    reviewed = set(manifest["paths"])
+                    if (publisher.capture(["rev-parse", "HEAD"]).stdout.strip() != manifest["head"]
+                            or publisher.changed_files() != reviewed):
+                        raise UploadError("本机文件或提交有新变化。请重新打开上传清单。")
                 reporter.say("[2/4] 检查网站运行环境")
                 python = publisher.prepare_environment()
                 reporter.say("[3/4] 更新素材目录并检查网站")
-                publisher.build(python)
+                preview_url = f"http://127.0.0.1:{args.preview_port}/" if args.preview_port is not None else None
+                publisher.build(python, preview_url)
+                if preview_url:
+                    reporter.say("本机预览已构建。")
+                    return 0
                 if args.check_only:
                     reporter.say("检查通过。本次没有提交或推送；画集、曲库和指南的生成文件已刷新。")
                     return 0
                 reporter.say("[4/4] 保存版本并上传")
-                uploaded = publisher.publish_changes()
+                uploaded = publisher.publish_changes(reviewed)
                 if uploaded:
                     reporter.say("上传成功！网站更新还需要等待 GitHub Actions 完成，通常需要几分钟。")
                 reporter.say("部署进度：" + ACTIONS)
                 reporter.say("网站地址：" + WEBSITE)
                 return 0
-        except (UploadError, OSError) as error:
+        except (UploadError, OSError, ValueError, KeyError) as error:
             reporter.say("\n未完成：" + str(error))
             reporter.say("已有文件和本机提交均保留。修正问题后可以重新双击上传，未上传的提交会继续推送。")
             reporter.say("本次日志：" + str(log_path))

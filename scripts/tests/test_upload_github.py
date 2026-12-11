@@ -101,6 +101,23 @@ class UploadIntegrationTests(unittest.TestCase):
         self.assertFalse(self.publisher.publish_changes())
         self.assertEqual(head, self.local_head())
 
+    def test_reviewed_upload_stops_for_new_files_loaded_after_review(self):
+        (self.work / "课程心得.md").write_text("待发布的内容", encoding="utf-8")
+        (self.work / "unfinished.md").write_text("尚在编辑", encoding="utf-8")
+        self.git(self.work, "add", "--", "unfinished.md")
+        with self.assertRaisesRegex(uploader.UploadError, "未审阅"):
+            self.publisher.publish_changes({"课程心得.md"})
+        self.assertEqual(self.local_head(), self.remote_head())
+        self.assertEqual(self.publisher.changed_files(), {"课程心得.md", "unfinished.md"})
+
+    def test_reviewed_upload_handles_unicode_and_literal_pathspecs(self):
+        (self.work / "课程［心得］ [草稿名].md").write_text("核对后的内容", encoding="utf-8")
+        (self.work / "old.md").unlink()
+        reviewed = {"课程［心得］ [草稿名].md", "old.md"}
+        self.assertTrue(self.publisher.publish_changes(reviewed))
+        self.assertEqual(self.local_head(), self.remote_head())
+        self.assertFalse(self.publisher.changed_files())
+
     def test_wrong_remote_and_wrong_branch_are_rejected(self):
         self.git(self.work, "remote", "set-url", "origin", "https://example.invalid/other.git")
         with self.assertRaisesRegex(uploader.UploadError, "推送地址"):
