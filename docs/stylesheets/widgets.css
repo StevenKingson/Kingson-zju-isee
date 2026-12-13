@@ -41,16 +41,6 @@ html[data-tea-theme="night"] .md-search__form .md-search__input + .md-search__ic
 html[data-tea-theme="night"] .md-search__form { background: #35313f; }
 html[data-tea-theme="night"] .md-footer,
 html[data-tea-theme="night"] .md-footer-meta { background: #1d1c25; border-color: #49404f; color: #bcb0bf; }
-html[data-tea-theme="night"] .home-scene { background: #24232e; }
-html[data-tea-theme="night"] .home-scene::before { background: linear-gradient(#1d1c254d, #1d1c254d 65%, #1d1c25dc); }
-html[data-tea-theme="night"] .home-copy { background: #24232eee; border-color: #514552; box-shadow: 0 8px 40px #0003; }
-html[data-tea-theme="night"] .md-typeset .home-hero h1 { color: #f8eff5; }
-html[data-tea-theme="night"] .home-description,
-html[data-tea-theme="night"] .home-eyebrow { color: #cfc0cc; }
-html[data-tea-theme="night"] .md-typeset .home-link { color: #efa6d0; border-color: #9c718e; }
-html[data-tea-theme="night"] .home-background-tools button,
-html[data-tea-theme="night"] .home-background-tools a,
-html[data-tea-theme="night"] #background-status { background: #24232ef2; color: #eee4ec; border-color: #675568; }
 html[data-tea-theme="night"] .md-typeset .acg-card { background: #24232e; color: #cfc0cc; border-color: #49404f; }
 html[data-tea-theme="night"] .acg-card strong { color: #f8eff5; }
 html[data-tea-theme="night"] .acg-card-label,
@@ -99,8 +89,7 @@ html[data-tea-theme="night"] #artbook-placeholder { color: #bcb0bf; }
 .music-footnote { font-size: 0.55rem; color: var(--tea-muted); margin-bottom: 0; }
 .course-pet { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 15; width: clamp(110px, 15vw, 195px); height: clamp(145px, 20vw, 260px); touch-action: none; cursor: grab; user-select: none; filter: drop-shadow(0 5px 4px #0002); }
 .course-pet.is-dragging { cursor: grabbing; }
-.course-pet img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; transform-origin: center bottom; }
-.course-pet.is-playing img {
+.course-pet.is-playing .pet-beat {
   will-change: transform;
 }
 .course-pet-settings { display: flex; align-items: center; flex-wrap: wrap; gap: 0.7rem; margin: -0.5rem 0 1.5rem; font-size: 0.65rem; color: var(--tea-muted); }
@@ -151,7 +140,7 @@ html[data-tea-theme="night"] #artbook-placeholder { color: #bcb0bf; }
   [data-md-toggle="search"]:checked ~ .md-header .md-search__output { border-radius: 0 0 0.8rem 0.8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .course-pet.is-playing img { transform: none !important; will-change: auto; }
+  .course-pet.is-playing .pet-beat { transform: none !important; will-change: auto; }
 }
 @media (max-width: 600px) {
   .tea-tools { gap: 0.16rem; margin-left: 0.1rem; }

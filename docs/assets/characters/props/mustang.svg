@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 130" fill="none" stroke="#502f42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <title>中野梓的樱桃红电吉他</title>
+  <defs>
+    <radialGradient id="finish" cx="45%" cy="50%" r="55%"><stop stop-color="#e22b49"/><stop offset=".72" stop-color="#ac163a"/><stop offset="1" stop-color="#ac163a"/></radialGradient>
+  </defs>
+  <g transform="translate(0 89) rotate(-21)">
+    <path fill="url(#finish)" stroke-width="3.5" d="M8 1C8 -22 25 -35 44 -27Q65 -20 77 -32C95 -44 90 -22 78 -19Q66 -15 76 6Q74 23 90 18Q91 36 68 26C53 21 40 34 25 29Q7 26 8 1Z"/>
+    <path d="M33 -13Q57 -8 71 -17L74 8L60 14L38 9Z" fill="#fff5df" stroke-width="1.4"/>
+    <path d="M26 12L58 14L54 21L28 19Z" fill="#cabbaf" stroke-width="1.4"/>
+    <path d="M70 -6H172V6H70Z" fill="#572e37"/>
+    <path d="M168 -6L198 -11Q206 -12 206 -5Q206 1 198 -1Q190 -4 184 2Q183 7 168 6Z" fill="#e6ae66"/>
+    <path d="M172 -7V-11M177 -8V-12M182 -8V-12M187 -9V-13M192 -10V-14M197 -10V-14" stroke-width="3.5" stroke="#7e686d"/>
+    <path stroke="#dbc2a2" stroke-width="1.3" d="M81 -5V5M87 -5V5M93 -5V5M100 -5V5M108 -5V5M117 -5V5M127 -5V5M139 -5V5M153 -5V5M166 -5V5"/>
+    <path d="M22 -6V6M30 -6V6" stroke="#c9b9b2" stroke-width="4"/>
+    <path stroke-width="4" d="M40 -7L43 7M59 -7L62 7" stroke="#181620"/>
+    <path stroke="#f3e2d6" stroke-width=".64" d="M23 -4H169M23 -2.4H169M23 -.8H169M23 .8H169M23 2.4H169M23 4H169"/>
+    <path d="M17 -2Q17 -10 22 -14" stroke="white" opacity=".8" stroke-width="3.5"/>
+    <g fill="#251e2a" stroke="none"><circle cx="38" cy="16" r="2.4"/><circle cx="48" cy="17" r="2.4"/></g>
+  </g>
+</svg>

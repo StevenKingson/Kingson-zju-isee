@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 105" fill="none" stroke="#502f42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <title>平泽忧的手风琴</title>
+  <rect x="3" y="5" width="145" height="94" rx="9" fill="#a75534" stroke-width="4"/>
+  <path fill="#55323b" stroke="#e68c4d" stroke-width="2.5" d="M44 8L52 12L60 8L68 12L76 8L84 12L92 8L100 12L108 8V96L100 92L92 96L84 92L76 96L68 92L60 96L52 92L44 96Z"/>
+  <path d="M52 12V92M68 12V92M84 12V92M100 12V92" stroke="#d98b4d" stroke-width="4"/>
+  <path fill="#fffbe5" d="M9 9H36V95H9Z"/>
+  <path d="M10 20H36M10 31H36M10 42H36M10 53H36M10 64H36M10 75H36M10 86H36" stroke-width="1.8"/>
+  <path stroke-width="6" d="M23 20H36M23 31H36M23 53H36M23 64H36M23 75H36"/>
+  <path stroke="#ffdfaa" stroke-width="5.5" stroke-dasharray=".1 12" d="M120 20V88M131 26V90"/>
+</svg>

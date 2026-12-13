@@ -20,6 +20,10 @@ from tkinter.scrolledtext import ScrolledText
 import uuid
 import webbrowser
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hooks"))
+from diary_reviews import serve_handler
+from visual_editor import RichEditor
+
 from site_manager_data import (
     AUDIO_TYPES, CHINA_TIME, IMAGE_TYPES, PRESETS, RESOURCE_TYPES, ROOT, SHELVES, YEARS,
     EditError, SiteProject, decoded, json_text, prepare_release_log, raw, watch_entries,
@@ -177,31 +181,29 @@ class PageEditor(SplitEditor):
         self.expected = None
         self.assets = []
         self.heading = tk.StringVar(value="页面与课程")
-        ttk.Label(self.panel, textvariable=self.heading, style="CardTitle.TLabel", wraplength=620).pack(anchor="w")
-        self.location = ttk.Label(self.panel, text="", style="CardMuted.TLabel", wraplength=620)
-        self.location.pack(anchor="w", pady=(2, 9))
         toolbar = ttk.Frame(self.panel, style="Card.TFrame")
-        toolbar.pack(fill="x", pady=(0, 7))
+        toolbar.pack(fill="x", pady=(0, 2))
+        ttk.Label(toolbar, textvariable=self.heading, style="CardTitle.TLabel", wraplength=390).pack(side="left")
+        self.location = ttk.Label(self.panel, text="", style="CardMuted.TLabel", wraplength=620)
+        self.location.pack(anchor="w", pady=(0, 6))
         for label, action in [
-            ("小标题", lambda: self.wrap_text("## ", "", "小标题")),
-            ("加粗", lambda: self.wrap_text("**", "**", "文字")),
-            ("插入链接", lambda: self.wrap_text("[", "](https://)", "链接标题")),
-            ("导入文本", self.import_text),
-            ("添加资料", self.attach),
             ("新增子页", self.add_course_page),
+            ("添加资料", self.attach),
+            ("导入文本", self.import_text),
         ]:
-            ttk.Button(toolbar, text=label, width=0, command=lambda fn=action: app.perform(fn)).pack(side="left", padx=(0, 5))
+            ttk.Button(toolbar, text=label, width=0, style="Tool.TButton",
+                       command=lambda fn=action: app.perform(fn)).pack(side="right", padx=(5, 0))
         bottom = ttk.Frame(self.panel, style="Card.TFrame")
         bottom.pack(side="bottom", fill="x", pady=(10, 0))
         ttk.Button(bottom, text="保存页面", style="Accent.TButton", command=lambda: app.perform(self.save)).pack(side="right")
         ttk.Button(bottom, text="重新读取", command=lambda: app.perform(self.reload)).pack(side="right", padx=6)
         self.attach_info = ttk.Label(bottom, style="CardMuted.TLabel")
         self.attach_info.pack(side="left")
-        self.body = editor(self.panel, height=18)
+        self.body = RichEditor(self.panel, app.project.root / "docs")
         self.body.pack(fill="both", expand=True)
         self.refresh()
         if self.rows:
-            self.activate(self.rows[0][0])
+            self.activate(next((path for path in self.pages if COURSE_MAIN.fullmatch(path)), self.rows[0][0]))
 
     def refresh(self):
         self.pages = {path: labels for labels, path in self.app.project.pages()
@@ -222,15 +224,14 @@ class PageEditor(SplitEditor):
         before = self.app.project.page(key)
         self.selected, self.expected = key, before
         self.assets = []
-        self.attach_info.configure(text="Markdown 正文")
+        self.attach_info.configure(text="Ctrl + S  保存到本机")
         labels = self.pages[key]
         self.heading.set(labels[-2] if len(labels) > 1 and labels[-1] == "课程心得" else labels[-1])
-        self.location.configure(text="  /  ".join(self.pages[key]))
-        write_to(self.body, decoded(before))
-        self.body.edit_reset()
+        self.location.configure(text="  /  ".join(labels[:-1]) or "本站页面")
+        self.body.load(decoded(before), key)
 
     def dirty(self):
-        return bool(self.selected and (self.assets or contents(self.body) != decoded(self.expected)))
+        return bool(self.selected and (self.assets or self.body.value().rstrip() != decoded(self.expected).rstrip()))
 
     def reload(self):
         if self.selected and self.can_leave():
@@ -244,27 +245,20 @@ class PageEditor(SplitEditor):
         kind = "添加课程资料" if self.assets and self.selected.startswith("course/") else (
                "修改课程" if self.selected.startswith("course/") else "修改页面")
         media_count = len(self.assets)
-        self.app.project.save_page(self.selected, contents(self.body), self.expected, self.assets)
-        self.load(self.selected)
+        self.app.project.save_page(self.selected, self.body.value(), self.expected, self.assets)
+        self.expected = self.app.project.page(self.selected)
+        self.assets.clear()
+        self.body.pending.clear()
+        self.attach_info.configure(text="已保存到本机")
         self.app.note(kind, title, count=media_count)
-
-    def wrap_text(self, start, end, placeholder):
-        if not self.selected:
-            return
-        ranges = self.body.tag_ranges("sel")
-        if ranges:
-            text = self.body.get(*ranges)
-            self.body.delete(*ranges)
-        else:
-            text = placeholder
-        self.body.insert("insert", f"{start}{text}{end}")
-        self.body.focus_set()
 
     def import_text(self):
         path = filedialog.askopenfilename(parent=self.app.root, title="导入 Markdown 或文本",
                                            filetypes=[("Markdown 或文本", "*.md *.txt"), ("所有文件", "*.*")])
         if path and self.selected and messagebox.askyesno("导入正文", "用这个文件替换编辑框的正文？", parent=self.app.root):
-            write_to(self.body, decoded(Path(path).read_bytes()))
+            self.body.load(decoded(Path(path).read_bytes()), self.selected)
+            self.assets.clear()
+            self.attach_info.configure(text="已导入，保存后生效")
 
     def attach(self):
         if not self.selected:
@@ -273,19 +267,21 @@ class PageEditor(SplitEditor):
         if not filenames:
             return
         additions, markup = self.app.project.attachment_plan(self.selected, filenames, self.assets)
-        value = contents(self.body).rstrip()
+        value = self.body.value().rstrip()
         addition = ""
         if not self.assets:
             main_title = "课程资料" if self.selected.startswith("course/") else "附件"
             addition = "\n\n## " + (main_title if f"## {main_title}" not in value else "补充资料")
-        self.body.insert("end-1c", addition + "\n\n" + markup + "\n")
         self.assets.extend(additions)
+        pending = {(self.app.project.root / path).resolve(): source for path, source in self.assets}
+        self.body.load(value + addition + "\n\n" + markup + "\n", self.selected, pending)
+        (self.body.source if self.body.source_mode else self.body.rich).see("end")
         self.attach_info.configure(text=f"{len(self.assets)} 个附件随页面保存")
 
     def add_course(self):
         if not self.can_leave():
             return
-        window = tm_window(self.app.root, "新增课程", 590, 510)
+        window = tm_window(self.app.root, "新增课程", 780, 610)
         frame = ttk.Frame(window, padding=18)
         frame.pack(fill="both", expand=True)
         frame.columnconfigure(1, weight=1)
@@ -296,14 +292,14 @@ class PageEditor(SplitEditor):
         categories = field(frame, 2, "分类", category, values=[])
         ttk.Label(frame, text="可从下拉框选分类，也可以直接输入新分类。", style="Muted.TLabel").grid(row=3, column=1, sticky="w")
         ttk.Label(frame, text="课程心得").grid(row=4, columnspan=2, sticky="w", pady=(14, 6))
-        body = editor(frame)
+        body = RichEditor(frame)
         body.grid(row=5, columnspan=2, sticky="nsew")
 
         def import_note():
             selected = filedialog.askopenfilename(parent=window, title="导入课程心得",
                                                     filetypes=[("Markdown 或文本", "*.md *.txt")])
             if selected:
-                write_to(body, decoded(Path(selected).read_bytes()))
+                body.load(decoded(Path(selected).read_bytes()))
 
         def load_categories():
             choices = [" / ".join(t) for t in self.app.project.categories(year.get())]
@@ -311,7 +307,7 @@ class PageEditor(SplitEditor):
             category.set(choices[0] if choices else "")
 
         def create():
-            text = contents(body)
+            text = body.value()
             start = text.lstrip()
             if start.startswith("# "):
                 text = start.partition("\n")[2].lstrip("\n")
@@ -335,7 +331,7 @@ class PageEditor(SplitEditor):
             raise EditError("请先选中这门课的课程心得主页面。")
         if not self.can_leave():
             return
-        dialog = tm_window(self.app.root, "新增课程子页", 600, 465)
+        dialog = tm_window(self.app.root, "新增课程子页", 780, 540)
         frame = ttk.Frame(dialog, padding=18)
         frame.pack(fill="both", expand=True)
         top = ttk.Frame(frame)
@@ -343,11 +339,11 @@ class PageEditor(SplitEditor):
         top.columnconfigure(1, weight=1)
         title = tk.StringVar()
         first = field(top, 0, "页面标题", title)
-        body = editor(frame)
+        body = RichEditor(frame)
         body.pack(fill="both", expand=True)
 
         def save():
-            path, course = self.app.project.new_course_page(self.selected, title.get(), contents(body))
+            path, course = self.app.project.new_course_page(self.selected, title.get(), body.value())
             self.refresh()
             self.activate(path)
             self.app.note("新增课程子页", title.get().strip(), course=course)
@@ -716,6 +712,21 @@ class ReleaseEditor(ttk.Frame):
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
+    def handle(self):
+        # Switching shelves can cancel in-flight poster downloads.
+        try:
+            super().handle()
+        except (ConnectionResetError, BrokenPipeError, ConnectionAbortedError):
+            pass
+
+    def do_GET(self):
+        if not serve_handler(self, self.server.project_root):
+            super().do_GET()
+
+    def do_POST(self):
+        if not serve_handler(self, self.server.project_root):
+            self.send_error(404)
+
     def log_message(self, format, *args):
         pass
 
@@ -737,16 +748,16 @@ class Manager:
         self.style()
         root.title("茶会 · 网站管理器")
         root.configure(background=BG)
-        root.geometry("1100x730")
+        root.geometry(f"1100x{max(660, min(860, root.winfo_screenheight() - 110))}")
         root.minsize(990, 660)
         root.protocol("WM_DELETE_WINDOW", self.close)
 
-        header = ttk.Frame(root, style="Header.TFrame", padding=(20, 16))
+        header = ttk.Frame(root, style="Header.TFrame", padding=(20, 10))
         header.pack(fill="x")
         titles = ttk.Frame(header, style="Header.TFrame")
         titles.pack(side="left")
-        ttk.Label(titles, text="茶会网站管理器", style="HeaderTitle.TLabel").pack(anchor="w")
-        ttk.Label(titles, text="KING桑の放课后茶会", style="HeaderSub.TLabel").pack(anchor="w", pady=(3, 0))
+        ttk.Label(titles, text="茶会网站管理器", style="HeaderTitle.TLabel").pack(side="left")
+        ttk.Label(titles, text="KING桑の放课后茶会", style="HeaderSub.TLabel").pack(side="left", padx=16)
         for label, action, style in [
                 ("一键上传 GitHub", self.review_upload, "Accent.TButton"),
                 ("本机预览", self.show_preview, "TButton"),
@@ -787,6 +798,8 @@ class Manager:
         style.configure("CardMuted.TLabel", background=CARD, foreground=MUTED)
         style.configure("TButton", background=CARD, bordercolor=LINE, padding=(10, 6))
         style.map("TButton", background=[("active", "#f4e8f0")])
+        style.configure("Tool.TButton", padding=(9, 4), background="#fcfafc", bordercolor=LINE)
+        style.configure("Pressed.Tool.TButton", background="#edd5e4", foreground=ACCENT)
         style.configure("Accent.TButton", background=ACCENT, foreground="#ffffff", bordercolor=ACCENT, padding=(12, 6))
         style.map("Accent.TButton", background=[("active", ACCENT_HOVER)])
         style.configure("TEntry", fieldbackground=CARD, padding=4, bordercolor=LINE)
@@ -924,6 +937,7 @@ class Manager:
         if self.preview is None:
             handler = partial(PreviewHandler, directory=str(self.output / "manager-preview"))
             self.preview = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+            self.preview.project_root = self.project.root
             address = self.preview.server_port
             threading.Thread(target=self.preview.serve_forever, daemon=True).start()
         else:

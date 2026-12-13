@@ -170,23 +170,28 @@ nav:
 hooks:
   - hooks/discovery.py
   - hooks/external_links.py
+  - hooks/diary_reviews.py
 
 extra_css:
   - stylesheets/extra.css
   - stylesheets/widgets.css
+  - stylesheets/companion.css
   - stylesheets/pdf-preview.css
   - stylesheets/watchlist.css
   - stylesheets/about.css
   - stylesheets/discovery.css
   - stylesheets/changelog.css
+  - stylesheets/homepage.css
 
 extra_javascript:
   - javascripts/site-links.js
   - javascripts/visit-session.js
   - javascripts/site-stats.js
+  - javascripts/homepage.js
   - javascripts/site.js
   - javascripts/music-rhythm.js
   - javascripts/music-shuffle.js
+  - javascripts/companion.js
   - javascripts/widgets.js
   - javascripts/pdf-preview.js
   - javascripts/watchlist.js

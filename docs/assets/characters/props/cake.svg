@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#502f42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <title>草莓奶油蛋糕</title>
+  <ellipse cx="50" cy="84" rx="45" ry="10" fill="#f7c8d2"/>
+  <ellipse cx="50" cy="81" rx="46" ry="9" fill="#fff6eb"/>
+  <path d="M13 42L61 25Q80 28 87 43V77Q84 81 78 82H13Z" fill="#ffe1a2"/>
+  <path d="M13 57H80L87 55V65L76 68H13Z" fill="#fffaf1"/>
+  <path d="M28 61H35M48 62H55M69 61H76" stroke="#df4b67" stroke-width="6"/>
+  <path d="M14 40L58 23Q78 24 88 39V46Q90 56 78 49Q73 54 64 49Q56 57 47 49Q43 51 39 48Q31 55 24 49Q13 53 12 45Z" fill="#fffbf1"/>
+  <path d="M20 41L80 41M80 53V76" stroke="#eda9a3"/>
+  <path d="M42 33Q37 20 52 13Q68 9 67 31Q54 38 42 33Z" fill="#f55365"/>
+  <path d="M52 15L48 9L56 12L64 6L62 14L71 17L62 19Z" fill="#84b964"/>
+  <path d="M48 24L49 22M59 27L60 25M53 30L54 28" stroke="#fff2bb" stroke-width="3"/>
+</svg>

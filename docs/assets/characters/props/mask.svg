@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" fill="none" stroke="#502f42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <title>猫耳睡眠眼罩</title>
+  <path d="M7 17Q6 5 11 4L30 10Q50 5 70 10L89 4Q94 5 93 17Q101 47 77 47Q64 47 56 39Q50 33 44 39Q36 47 23 47Q-1 47 7 17Z" fill="#7686bc"/>
+  <path d="M12 14V9L20 12M80 12L88 9V14" stroke="#ffbdc9" stroke-width="4"/>
+  <path d="M21 24Q28 32 35 24M65 24Q72 32 79 24M44 29Q47 33 50 29Q53 33 56 29" stroke="#fef4d9" stroke-width="3.5"/>
+  <path d="M48 24H52L50 26Z" fill="#ffaebc" stroke="#ffaebc"/>
+</svg>

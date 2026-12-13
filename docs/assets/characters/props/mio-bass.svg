@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 130" fill="none" stroke="#502f42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <title>秋山澪的左手贝斯</title>
+  <defs>
+    <radialGradient id="finish"><stop stop-color="#eb9856"/><stop offset=".56" stop-color="#ab5223"/><stop offset="1" stop-color="#231525"/></radialGradient>
+  </defs>
+  <g transform="translate(218 0) scale(-1 1) translate(0 89) rotate(-21)">
+    <path fill="url(#finish)" stroke-width="3.5" d="M10 0Q8 -37 43 -30Q67 -28 71 -38Q95 -52 96 -34Q93 -25 76 -22Q61 -7 82 0Q65 14 90 16Q102 26 86 28Q67 26 57 21C46 20 34 39 16 23Q9 16 10 0Z"/>
+    <path d="M39 -17Q57 -11 80 -31Q68 -14 75 -9V8Q59 11 48 16Q42 5 39 -17Z" fill="#603123" stroke-width="1.4"/>
+    <path d="M46 -13L52 -10M59 4L65 2M48 8L51 9M68 -17L59 -12" stroke="#b26a3b" stroke-width="2"/>
+    <path d="M70 -5H172V5H70Z" fill="#372333"/>
+    <path d="M168 -5L198 -11Q207 -12 206 -5Q205 -1 199 -1Q189 -4 182 5H168Z" fill="#e5ad65"/>
+    <path d="M175 -7V-11M182 -8V-12M189 -9V-13M196 -10V-14" stroke-width="4.6" stroke="#897278"/>
+    <path stroke="#dbc2a2" stroke-width="1.3" d="M81 -5V5M87 -5V5M93 -5V5M100 -5V5M108 -5V5M117 -5V5M127 -5V5M139 -5V5M153 -5V5M166 -5V5"/>
+    <path stroke="#d6bec0" stroke-width="5" d="M24 -7V7"/>
+    <path stroke-width="4" d="M36 -8V8M56 -8V8" stroke="#181620"/>
+    <path stroke="#f3e2d6" stroke-width=".85" d="M24 -3H171M24 -1H171M24 1H171M24 3H171"/>
+    <path d="M17 -2Q17 -10 22 -14" stroke="white" opacity=".8" stroke-width="3.5"/>
+    <path d="M22 18L51 9L52 17L25 24Z" fill="#e2d6d3" stroke-width="1.3"/>
+    <g fill="#312532" stroke="none"><circle cx="31" cy="19" r="2.3"/><circle cx="39" cy="16.6" r="2.3"/><circle cx="47" cy="14" r="2.3"/></g>
+  </g>
+</svg>

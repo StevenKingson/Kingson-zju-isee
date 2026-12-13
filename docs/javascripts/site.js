@@ -7,43 +7,11 @@
   function initializePage() {
   pageEvents?.abort();
   pageEvents = new AbortController();
-  const hero = document.querySelector(".home-hero");
+  const hero = document.querySelector(".tea-stage");
   const gallery = document.querySelector(".artbook");
   document.body.classList.toggle("tea-home", Boolean(hero));
-  if (hero) {
-    // Scale a single composition; no independent text reflow or image cropping on zoom.
-    const chrome = [...document.querySelectorAll(".md-header, .md-tabs, .md-footer")];
-    const container = hero.parentElement;
-    const main = document.querySelector(".md-main__inner");
-    const fitHome = () => {
-      const style = getComputedStyle(hero);
-      const width = Number(style.getPropertyValue("--home-design-width"));
-      const height = Number(style.getPropertyValue("--home-design-height"));
-      const spacing = (element, properties) => {
-        const computed = getComputedStyle(element);
-        return properties.reduce((sum, property) => sum + (parseFloat(computed[property]) || 0), 0);
-      };
-      const availableWidth = container.clientWidth - spacing(container, ["paddingLeft", "paddingRight"]);
-      const chromeHeight = chrome.reduce((sum, element) => sum + element.getBoundingClientRect().height, 0);
-      const verticalSpacing = spacing(container, ["paddingTop", "paddingBottom", "marginTop", "marginBottom"])
-        + (main ? spacing(main, ["marginTop", "marginBottom"]) : 0);
-      const availableHeight = Math.max(1, innerHeight - chromeHeight - verticalSpacing - 2);
-      const widthScale = availableWidth / width;
-      // A short phone viewport can scroll instead of shrinking the text to an unreadable size.
-      const scale = Math.max(0.01, style.getPropertyValue("--home-fit").trim() === "width"
-        ? widthScale : Math.min(widthScale, availableHeight / height));
-      hero.style.width = `${width * scale}px`;
-      hero.style.height = `${height * scale}px`;
-      hero.style.setProperty("--home-scale", String(scale));
-    };
-    const observer = new ResizeObserver(fitHome);
-    chrome.forEach((element) => observer.observe(element));
-    observer.observe(container);
-    window.addEventListener("resize", fitHome, { signal: pageEvents.signal });
-    pageEvents.signal.addEventListener("abort", () => observer.disconnect(), { once: true });
-    fitHome();
-  }
   if (!hero && !gallery) return;
+  const home = hero && window.TeaHome.mount(hero, assetUrl, pageEvents.signal);
 
   async function loadAlbums() {
     const response = await fetch(assetUrl("assets/gallery.json"));
@@ -52,46 +20,6 @@
     const albums = data.albums.filter((album) => album.images.length);
     if (!albums.length) throw new Error("还没有可展示的图片");
     return albums;
-  }
-
-  function setupHome(albums) {
-    const choices = albums.flatMap((album) => album.images.map((picture) => ({ album, picture })));
-    const image = hero.querySelector(".home-background");
-    const button = document.getElementById("change-background");
-    const source = document.getElementById("background-source");
-    const status = document.getElementById("background-status");
-    let previous = -1;
-    let request = 0;
-    function changeBackground() {
-      let index = Math.floor(Math.random() * choices.length);
-      if (choices.length > 1 && index === previous) index = (index + 1) % choices.length;
-      previous = index;
-      const { album, picture } = choices[index];
-      const token = ++request;
-      button.disabled = true;
-      status.textContent = "正在准备背景…";
-      const next = new Image();
-      next.onload = () => {
-        if (request !== token) return;
-        image.src = next.src;
-        hero.classList.add("has-background");
-        const url = new URL("acg/gallery/", siteRoot);
-        url.searchParams.set("album", album.id);
-        url.searchParams.set("image", picture.number);
-        source.href = url.href;
-        source.textContent = `画集 · ${String(picture.number).padStart(3, "0")} 号 ↗`;
-        status.textContent = "";
-        button.disabled = false;
-      };
-      next.onerror = () => {
-        if (request !== token) return;
-        status.textContent = "这张图片未能打开，请点击换一张。";
-        button.disabled = false;
-      };
-      next.src = assetUrl(picture.src);
-    }
-    button.addEventListener("click", changeBackground);
-    changeBackground();
   }
 
   function setupGallery(albums) {
@@ -215,7 +143,7 @@
 
   loadAlbums().then((albums) => {
     if (!(hero?.isConnected || gallery?.isConnected)) return;
-    if (hero) setupHome(albums);
+    if (home) home.setAlbums(albums);
     if (gallery) setupGallery(albums);
   }).catch((error) => {
     if (!(hero?.isConnected || gallery?.isConnected)) return;

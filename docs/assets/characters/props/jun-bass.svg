@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 130" fill="none" stroke="#502f42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <title>铃木纯的贝斯</title>
+  <defs>
+    <radialGradient id="finish" cx="45%" cy="50%" r="55%"><stop stop-color="#d5f6e6"/><stop offset=".72" stop-color="#76cdbe"/><stop offset="1" stop-color="#76cdbe"/></radialGradient>
+  </defs>
+  <g transform="translate(0 89) rotate(-25)">
+    <path fill="url(#finish)" stroke-width="3.5" d="M10 0Q8 -37 43 -30Q67 -28 71 -38Q95 -52 96 -34Q93 -25 76 -22Q61 -7 82 0Q65 14 90 16Q102 26 86 28Q67 26 57 21C46 20 34 39 16 23Q9 16 10 0Z"/>
+    <path d="M38 -16Q57 -12 74 -28Q66 -12 79 2L76 10Q57 12 44 19Z" fill="#fff0d8" stroke-width="1.4"/>
+    <path d="M70 -6H172V6H70Z" fill="#b77c4b"/>
+    <path d="M169 -6L195 -10L198 0L186 6H169Z" fill="#e5ad65"/>
+    <path d="M177 -10V-14M184 -11V-15M191 -12V-16M179 7V11M187 6V10M194 3V6" stroke-width="4" stroke="#74515a"/>
+    <path stroke="#dbc2a2" stroke-width="1.3" d="M81 -5V5M87 -5V5M93 -5V5M100 -5V5M108 -5V5M117 -5V5M127 -5V5M139 -5V5M153 -5V5M166 -5V5"/>
+    <path stroke-width="3.7" d="M34 -10V10M43 -8V8M61 -8V8" stroke="#151d30"/>
+    <path stroke="#f3e2d6" stroke-width="1.1" d="M35 -3H175M35 0H175M35 3H175"/>
+    <path d="M17 -2Q17 -10 22 -14" stroke="white" opacity=".8" stroke-width="3.5"/>
+    <g fill="#ffd484" stroke-width="1.5"><circle cx="35" cy="17" r="3"/><circle cx="47" cy="13" r="3"/></g>
+  </g>
+</svg>

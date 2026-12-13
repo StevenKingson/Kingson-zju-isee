@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 300" role="img" aria-label="KING桑の放课后茶会">
+<title>KING桑の放课后茶会</title>
+
+<defs>
+  <g id="headline" fill="none" stroke="currentColor" stroke-linecap="square" stroke-linejoin="bevel">
+    <g transform="translate(26 87) scale(1.11 1.57) rotate(-10 50 50)"><path stroke-width="12.5" d="M19 4L25 15M3 24H44M16 25C16 52 16 76 4 92M17 44H38L35 87Q34 95 22 91M64 4Q57 31 45 45M56 25H97M85 27Q81 72 44 94M55 35Q65 77 96 93"/></g><g transform="translate(143 107) scale(0.98 1.25) rotate(-5 50 50)"><path stroke-width="12.4" d="M9 6L24 20M3 38H19V86L33 75M38 42V8H89V42ZM40 25H87M64 10V97M33 57H97M58 58Q49 78 30 91M71 58Q81 79 97 90"/></g><g transform="translate(255 74) scale(0.99 1.64) rotate(-5 50 50)"><path stroke-width="16" d="M89 5Q55 14 19 15C19 46 20 75 5 94M20 35H97M37 96V55H86V96M37 89H86"/></g><g transform="translate(362 65) scale(1.13 1.47) rotate(7 50 50)"><path stroke-width="14" d="M4 17H96M30 4V30M70 4V30M49 29Q32 47 4 51M51 29Q67 45 96 51M50 49V97M17 64H83M30 76L12 92M70 76L89 92"/></g><g transform="translate(476 86) scale(0.97 1.26) rotate(-6 50 50)"><path stroke-width="15" d="M50 4Q33 26 4 38M50 4Q67 25 96 37M25 41H75M6 60H94M41 61L20 91L82 86M68 72L89 96"/></g>
+    <g fill="currentColor" stroke="none" transform="translate(599 76) rotate(16)">
+      <path d="M0 0h25v49l-7 51H5L0 49ZM0 113h25v28H0ZM36 0h25v49l-7 51H41l-5-51ZM36 113h25v28H36Z"/>
+    </g>
+  </g>
+  <g id="owner">
+    <path transform="translate(112 34) scale(0.49)" d="M0 0H26V38L61 0H94L57 40L98 100H65L39 58L26 72V100H0ZM96 0H123V100H96ZM132 0H157L197 56V0H223V100H198L158 44V100H132ZM323 32L298 36Q294 22 277 22C243 22 244 80 276 80Q290 80 297 74V63H275V44H324V86Q304 103 275 103C202 103 208 -3 277 -3Q316 -3 323 32Z" fill="#18151d"/>
+    <g fill="none" stroke="#18151d" stroke-linecap="square" stroke-linejoin="bevel" stroke-width="11"><path transform="translate(278 32) scale(0.51 0.51) rotate(0 50 50)" d="M29 7H69Q65 22 30 30M33 11L69 29M5 34H40Q35 49 5 57M9 38L41 55M59 34H94Q89 49 59 56M62 38L95 55M6 66H94M50 55V97M44 67Q35 82 5 92M57 67Q69 83 95 92"/>
+<path transform="translate(332 32) scale(0.51 0.51) rotate(0 50 50)" d="M43 80C57 82 88 74 89 48C90 27 75 14 53 14C19 14 4 42 12 65C18 81 31 76 38 65C48 51 53 32 55 16"/></g>
+  </g>
+  <filter id="edge" x="-10%" y="-45%" width="120%" height="190%" color-interpolation-filters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="line"/>
+    <feOffset in="line" dx="2" dy="5" result="shift"/>
+    <feFlood flood-color="#241622" flood-opacity=".72"/><feComposite in2="shift" operator="in" result="shadow"/>
+    <feFlood flood-color="#fffae2"/><feComposite in2="line" operator="in" result="rim"/>
+    <feMerge><feMergeNode in="shadow"/><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="white" x="-15%" y="-40%" width="130%" height="180%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="ring"/>
+    <feFlood flood-color="#fff"/><feComposite in2="ring" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<g transform="translate(6 14) scale(.976) rotate(-2 330 150)">
+  <use href="#headline" color="#f42e20" filter="url(#edge)"/>
+  <use href="#owner" filter="url(#white)" transform="translate(0 -14)"/>
+</g>
+</svg>

@@ -115,17 +115,26 @@
   if (window.teaThemeClock) theme = window.teaThemeClock.theme;
   applyTheme(theme);
 
-  function openPanel(open) {
+  let panelOpener = listButton;
+  function openPanel(open, opener = listButton) {
     panel.hidden = !open;
     listButton.setAttribute("aria-expanded", String(open));
+    document.querySelectorAll("[data-home-playlist]").forEach(button => button.setAttribute("aria-expanded", String(open)));
+    if (open) panelOpener = opener;
     if (open) close.focus();
   }
+  function dismissPanel() {
+    openPanel(false);
+    if (panelOpener.isConnected) panelOpener.focus({preventScroll: true});
+  }
   listButton.addEventListener("click", () => openPanel(panel.hidden));
-  close.addEventListener("click", () => { openPanel(false); listButton.focus(); });
+  close.addEventListener("click", dismissPanel);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !panel.hidden) { openPanel(false); listButton.focus(); }
+    if (event.key === "Escape" && !panel.hidden) dismissPanel();
   });
   document.addEventListener("click", (event) => {
+    const source = event.target.closest("[data-home-playlist]");
+    if (source) { openPanel(panel.hidden, source); return; }
     if (!panel.hidden && !panel.contains(event.target) && !tools.contains(event.target)) openPanel(false);
   });
 
@@ -134,6 +143,47 @@
   let activePlaylist = null;
   let shuffle;
   let current = -1;
+  const playHistory = [];
+  const localPreview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  let previewSeek, previewObjectUrl;
+  function releasePreviewTrack() {
+    previewSeek?.controller.abort();
+    previewSeek = null;
+    if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = null;
+  }
+  async function seekTo(seconds) {
+    if (!Number.isFinite(seconds) || !Number.isFinite(audio.duration)) return;
+    seconds = Math.max(0, Math.min(seconds, audio.duration - 0.1));
+    // MkDocs serves MP3 files without byte ranges. Read the current file into a
+    // seekable local URL on demand. Published playback keeps native streaming.
+    if (!localPreview || previewObjectUrl || (audio.seekable.length && audio.seekable.end(0) >= seconds)) {
+      audio.currentTime = seconds;
+      return;
+    }
+    if (previewSeek) { previewSeek.seconds = seconds; return; }
+    const job = {seconds, controller: new AbortController()};
+    previewSeek = job;
+    try {
+      const response = await fetch(audio.src, {signal: job.controller.signal});
+      if (!response.ok) throw new Error();
+      const file = await response.blob();
+      if (previewSeek !== job) return;
+      const playing = !audio.paused;
+      previewObjectUrl = URL.createObjectURL(file);
+      audio.src = previewObjectUrl;
+      audio.addEventListener("loadedmetadata", () => {
+        audio.currentTime = job.seconds;
+        previewSeek = null;
+      }, {once: true, signal: job.controller.signal});
+      audio.load();
+      if (playing) void play();
+    } catch {
+      if (previewSeek !== job) return;
+      previewSeek = null;
+      musicStatus.textContent = "本机读取歌曲失败，请稍后再拖动进度条。";
+    }
+  }
   let attempted = new Set();
   const resume = read("tea-bgm-session", null, sessionStorage);
   function rememberMusic() {
@@ -156,6 +206,7 @@
       const track = tracks[current];
       nowPlaying.textContent = `${audio.paused ? "已选" : "正在播放"} · ${activePlaylist?.title || ""} · ${track.title}${track.artist ? " · " + track.artist : ""}`;
     }
+    syncHomePlayer();
   }
   async function play() {
     try {
@@ -166,13 +217,18 @@
     } catch (error) {
       if (error.name === "AbortError") return;
       musicStatus.textContent = error.name === "NotAllowedError"
-        ? "已在当前歌单随机选好歌曲，点击右上角 ▶ 开始播放。"
+        ? "已在当前歌单随机选好歌曲，点击 ▶ 开始播放。"
         : "这首歌暂时无法播放，请重新点击播放或选择其他歌曲。";
     }
     syncPlayer();
   }
-  function selectTrack(index, autoplay = true, seek = 0) {
+  function selectTrack(index, autoplay = true, seek = 0, keepHistory = true) {
     if (!tracks.length) return;
+    releasePreviewTrack();
+    if (keepHistory && current >= 0 && current !== index) {
+      playHistory.push(current);
+      if (playHistory.length > 100) playHistory.shift();
+    }
     current = index;
     shuffle.consume(tracks[current].id);
     save(`tea-shuffle-${activePlaylist.id}`, shuffle.snapshot());
@@ -180,7 +236,7 @@
     const selectedId = tracks[current].id;
     if (seek > 0) audio.addEventListener("loadedmetadata", () => {
       if (tracks[current]?.id === selectedId && Number.isFinite(audio.duration)) {
-        audio.currentTime = Math.min(seek, Math.max(0, audio.duration - 0.1));
+        void seekTo(seek);
       }
     }, {once: true});
     audio.load();
@@ -196,6 +252,7 @@
   function activatePlaylist(playlist, autoplay = false, restore = null) {
     audio.pause();
     activePlaylist = playlist;
+    playHistory.length = 0;
     tracks = playlist.tracks;
     shuffle = new window.TeaMusicShuffle(tracks.map((track) => track.id), read(`tea-shuffle-${playlist.id}`, null));
     current = -1;
@@ -206,6 +263,7 @@
     trackList.replaceChildren();
     playButton.disabled = randomButton.disabled = !tracks.length;
     if (!tracks.length) {
+      releasePreviewTrack();
       audio.removeAttribute("src");
       audio.load();
       nowPlaying.textContent = `${playlist.title} · 还没有歌曲`;
@@ -233,6 +291,63 @@
     if (audio.paused) void play(); else audio.pause();
   });
   randomButton.addEventListener("click", () => randomTrack());
+  // The title and room use the same persistent audio element and shuffle bag as the header.
+  function syncHomePlayer() {
+    const player = document.querySelector(".home-player");
+    if (!player) return;
+    const track = tracks[current];
+    const label = player.querySelector(".player-title");
+    label.textContent = track?.title || "歌曲目录";
+    label.title = track ? track.title + " · 打开歌曲目录" : "打开歌曲目录";
+    player.dataset.playing = String(!audio.paused);
+    const play = player.querySelector("[data-play]");
+    play.title = audio.paused ? "播放背景音乐" : "暂停背景音乐";
+    play.setAttribute("aria-label", play.title);
+    for (const button of player.querySelectorAll("[data-play], [data-next], [data-prev]")) {
+      button.disabled = !track;
+    }
+    syncProgress(player);
+  }
+  function syncProgress(player) {
+    const seek = player.querySelector(".player-seek");
+    seek.disabled = !Number.isFinite(audio.duration) || !audio.duration;
+    const percent = seek.disabled ? 0 : (previewSeek?.seconds ?? audio.currentTime) / audio.duration;
+    seek.value = String(Math.round(percent * 1000));
+    seek.style.setProperty("--elapsed", (percent * 100) + "%");
+  }
+  function mountHomePlayer() {
+    const player = document.querySelector(".home-player");
+    if (!player) { petRhythm?.setMeter(null); return; }
+    const bars = player.querySelectorAll(".player-bands i");
+    const limits = [2, 5, 12, 24, 48, 96, 190, 350];
+    petRhythm?.setMeter(spectrum => {
+      bars.forEach((bar, index) => {
+        let peak = -90;
+        if (spectrum) {
+          for (let i = limits[index]; i < limits[index + 1]; i++) peak = Math.max(peak, spectrum[i]);
+        }
+        bar.style.transform = "scaleY(" + Math.max(.12, Math.min(1, (peak + 79) / 58)) + ")";
+      });
+    });
+    if (player.dataset.mounted) return;
+    player.dataset.mounted = "true";
+    player.querySelector("[data-play]").addEventListener("click", () => playButton.click());
+    player.querySelector("[data-next]").addEventListener("click", () => randomTrack());
+    player.querySelector("[data-prev]").addEventListener("click", () => {
+      if (tracks.length) selectTrack(playHistory.pop() ?? (current + tracks.length - 1) % tracks.length, true, 0, false);
+    });
+    player.querySelector(".player-seek").addEventListener("input", event => {
+      void seekTo(Number(event.target.value) / 1000 * audio.duration);
+      syncProgress(player);
+    });
+    syncHomePlayer();
+  }
+  for (const name of ["timeupdate", "durationchange", "loadedmetadata", "emptied"]) {
+    audio.addEventListener(name, () => {
+      const player = document.querySelector(".home-player");
+      if (player) syncProgress(player);
+    });
+  }
   volume.addEventListener("input", () => {
     audio.volume = Number(volume.value);
     save("tea-volume", audio.volume);
@@ -278,7 +393,7 @@
   });
 
   // A single companion is visible at a time; all nine source figures are selectable.
-  const petNames = ["平泽唯", "山中佐和子", "琴吹紬", "平泽忧", "铃木纯", "田井中律", "秋山澪", "真锅和", "中野梓"];
+  const petNames = window.TeaCompanion.cast.map(actor => actor.name);
   const pet = make("div", "course-pet");
   pet.id = "course-pet";
   pet.hidden = true;
@@ -286,16 +401,29 @@
   petImage.draggable = false;
   petImage.alt = "";
   pet.tabIndex = 0;
-  pet.setAttribute("role", "group");
-  pet.setAttribute("aria-label", "课程页桌宠，可拖动；聚焦后用方向键移动");
-  pet.append(petImage);
+  pet.setAttribute("role", "button");
+  const figure = make("span", "pet-figure");
+  const beatLayer = make("span", "pet-beat");
+  beatLayer.append(petImage);
+  figure.append(beatLayer);
+  pet.append(figure);
   document.body.append(pet);
   let followBgm = read("tea-pet-follow-bgm", true) !== false;
-  petRhythm = window.TeaMusicRhythm?.attach(audio, pet, petImage, { enabled: followBgm });
+  const companion = window.TeaCompanion.attach({
+    pet, figure, beatLayer, make, url, read, save,
+    onRest: resting => petRhythm?.setResting(resting)
+  });
+  petRhythm = window.TeaMusicRhythm?.attach(audio, pet, beatLayer, { enabled: followBgm, onBeat: companion.beat });
   // Move only the artwork: the draggable container keeps its position and hit area.
-  audio.addEventListener("playing", () => pet.classList.add("is-playing"));
+  audio.addEventListener("playing", () => {
+    pet.classList.add("is-playing");
+    if (followBgm) companion.track(tracks[current]);
+  });
   for (const event of ["pause", "ended", "waiting", "emptied", "error"]) {
-    audio.addEventListener(event, () => pet.classList.remove("is-playing"));
+    audio.addEventListener(event, () => {
+      pet.classList.remove("is-playing");
+      if (event !== "waiting") companion.stopMusic();
+    });
   }
   const backToTop = make("button", "tea-back-to-top", "↑ 回到顶部");
   backToTop.type = "button";
@@ -339,38 +467,57 @@
   window.addEventListener("scroll", scheduleBackToTop, { passive: true });
   window.addEventListener("resize", scheduleBackToTop);
   new MutationObserver(scheduleBackToTop).observe(pet, { attributes: true, attributeFilter: ["hidden"] });
-  let petIndex = Math.max(0, Math.min(8, Number(read("tea-pet-character", 0)) || 0));
+  let petIndex = Math.trunc(Math.max(0, Math.min(petNames.length - 1, Number(read("tea-pet-character", 0)) || 0)));
   let drag = null;
   function updatePet() {
     petImage.src = url(`${imagePath}pet-${150 + petIndex}.png`);
-    pet.title = `${petNames[petIndex]} · 按住拖动`;
+    pet.title = `${petNames[petIndex]} · 轻点摸头或叫醒，按住拖动`;
+    pet.setAttribute("aria-label", pet.title + "，也可用回车键互动、方向键移动");
+    companion.select(petIndex);
   }
+  petImage.addEventListener("load", companion.position);
   updatePet();
   function positionPet(x, y) {
     const top = (document.querySelector(".md-header")?.getBoundingClientRect().bottom || 48) + 8;
-    x = Math.max(4, Math.min(x, innerWidth - pet.offsetWidth - 4));
+    x = Math.max(4, Math.min(x, document.documentElement.clientWidth - pet.offsetWidth - 4));
     y = Math.max(top, Math.min(y, innerHeight - pet.offsetHeight - 4));
     pet.style.left = `${x}px`;
     pet.style.top = `${y}px`;
     pet.style.right = "auto";
     pet.style.bottom = "auto";
     positionBackToTop();
+    companion.position();
   }
   pet.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || !event.isPrimary || drag) return;
     const rect = pet.getBoundingClientRect();
-    drag = {id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top};
+    drag = {id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top,
+      x: event.clientX, y: event.clientY, moved: false};
     pet.setPointerCapture(event.pointerId);
-    pet.classList.add("is-dragging");
   });
   pet.addEventListener("pointermove", (event) => {
-    if (drag?.id === event.pointerId) positionPet(event.clientX - drag.dx, event.clientY - drag.dy);
+    if (drag?.id !== event.pointerId) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+    drag.moved = true;
+    pet.classList.add("is-dragging");
+    positionPet(event.clientX - drag.dx, event.clientY - drag.dy);
   });
-  const finishDrag = () => { drag = null; pet.classList.remove("is-dragging"); };
+  const finishDrag = event => {
+    if (drag?.id !== event.pointerId) return;
+    if (event.type === "pointerup" && !drag.moved) companion.tap();
+    drag = null;
+    pet.classList.remove("is-dragging");
+  };
   pet.addEventListener("pointerup", finishDrag);
   pet.addEventListener("pointercancel", finishDrag);
   pet.addEventListener("lostpointercapture", finishDrag);
+  pet.addEventListener("click", event => { if (event.detail === 0) companion.tap(); });
   pet.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (!event.repeat) companion.tap();
+      return;
+    }
     const movement = {ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12]}[event.key];
     if (movement) {
       event.preventDefault();
@@ -388,7 +535,14 @@
   function setupCourse() {
     const coursePath = new URL("course/", root).pathname;
     pet.hidden = !(location.pathname === coursePath.slice(0, -1) || location.pathname.startsWith(coursePath));
+    const title = document.querySelector(".md-content__inner h1");
+    companion.activate(title?.textContent.trim() || "");
     if (pet.hidden) return;
+    if (pet.style.left) {
+      const rect = pet.getBoundingClientRect();
+      positionPet(rect.left, rect.top);
+    }
+    document.querySelector(".course-pet-settings")?.remove();
     const controls = make("div", "course-pet-settings");
     const label = make("label", "", "陪读角色 ");
     const select = make("select");
@@ -403,30 +557,35 @@
       petIndex = Number(select.value);
       save("tea-pet-character", petIndex);
       updatePet();
+      if (!pet.hidden) companion.tryAction("talk");
     });
+    const commands = companion.controls();
     const toggle = make("button", "tea-text-button", "收起桌宠");
     toggle.type = "button";
     toggle.addEventListener("click", () => {
       pet.hidden = !pet.hidden;
       toggle.textContent = pet.hidden ? "显示桌宠" : "收起桌宠";
+      commands.hidden = pet.hidden;
+      companion.update();
     });
     const rhythmToggle = make("button", "tea-text-button tea-pet-rhythm-toggle");
     rhythmToggle.type = "button";
     function updateRhythmToggle() {
       rhythmToggle.textContent = followBgm ? "关闭 BGM 跟随" : "开启 BGM 跟随";
       rhythmToggle.setAttribute("aria-pressed", String(followBgm));
-      rhythmToggle.title = followBgm ? "桌宠跟随音乐节奏伸缩，点击关闭" : "桌宠保持静止，点击恢复音乐跟随";
+      rhythmToggle.title = followBgm ? "关闭音乐跟拍、音符和歌名提示" : "恢复音乐跟拍、音符和歌名提示";
     }
     rhythmToggle.addEventListener("click", () => {
       followBgm = !followBgm;
       save("tea-pet-follow-bgm", followBgm);
       petRhythm?.setEnabled(followBgm);
+      if (!followBgm) companion.stopMusic();
       updateRhythmToggle();
     });
     updateRhythmToggle();
     label.append(select);
-    controls.append(label, toggle, rhythmToggle, make("span", "", "按住右下角的角色即可拖动"));
-    document.querySelector(".md-content__inner h1")?.after(controls);
+    controls.append(label, commands, rhythmToggle, toggle, make("span", "pet-tip", "轻点摸头 · 按住拖动"));
+    title?.after(controls);
   }
 
   function setupLocalGuestbook(container) {
@@ -515,6 +674,7 @@
     document.querySelector(".md-header__inner")?.append(tools);
     document.body.dataset.mdColorScheme = theme === "night" ? "slate" : "default";
     openPanel(false);
+    mountHomePlayer();
     setupCourse();
     scheduleBackToTop();
     void setupGuestbook();

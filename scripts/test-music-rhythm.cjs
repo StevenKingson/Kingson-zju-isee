@@ -113,7 +113,15 @@ async function checkAudioLifecycle() {
   await controller.prepare();
   assert.equal(pet.dataset.rhythm, 'live');
   assert.equal(stats.sources, 1, 'Re-enabling following must reuse the audio graph');
+  controller.setResting(true);
+  assert.equal(pet.dataset.rhythm, 'idle');
+  assert.equal(audio.paused, false, 'A nap must not silence music');
+  controller.setResting(false);
+  assert.equal(pet.dataset.rhythm, 'live');
   controller.setEnabled(false);
+  controller.setResting(true);
+  controller.setResting(false);
+  assert.equal(pet.dataset.rhythm, 'disabled', 'Waking up respects the BGM switch');
   const disabled = context.module.exports.attach(audio, pet, image, {enabled: false});
   assert.equal(await disabled.prepare(), false);
   assert.equal(stats.contexts, 1, 'A saved off setting must not create a new analysis graph');

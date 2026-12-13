@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#502f42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <title>红茶</title>
+  <ellipse cx="47" cy="85" rx="42" ry="9" fill="#e6ae9b"/>
+  <ellipse cx="47" cy="82" rx="43" ry="8" fill="#fff9ef"/>
+  <path d="M74 44C110 28 99 77 68 66" stroke-width="10"/>
+  <path d="M74 44C110 28 99 77 68 66" stroke="#fff3da" stroke-width="5"/>
+  <path d="M34 80V87H59V80" fill="#f6cbc3"/>
+  <path d="M10 35Q13 84 46 84Q79 84 81 35Z" fill="#fff8e6"/>
+  <path d="M23 66Q62 84 76 50Q72 77 50 81Q35 83 23 66" fill="#f5cbcb" stroke="none"/>
+  <ellipse cx="45.5" cy="35" rx="35.5" ry="9" fill="#fff5df"/>
+  <ellipse cx="45.5" cy="37" rx="30" ry="6" fill="#b9612c" stroke="#7a4031" stroke-width="1.6"/>
+  <path d="M33 38Q45 41 54 38" stroke="#ffd780" stroke-width="3.5"/>
+  <path d="M18 49Q43 57 73 49M22 56Q43 63 69 56" stroke="#d9a658"/>
+  <path d="M46 69C34 62 43 56 46 61C49 56 58 62 46 69Z" fill="#e7557a" stroke="#c84a6a"/>
+</svg>

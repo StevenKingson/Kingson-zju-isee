@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 65" fill="none" stroke="#502f42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <title>琴吹紬的电子键盘</title>
+  <path fill="#353346" d="M9 8Q10 4 18 4H172Q180 4 181 8L188 48V60H2V48Z"/>
+  <path fill="#29273e" d="M2 48H188V60H2Z"/>
+  <path fill="#8597a7" stroke="#9996a3" stroke-width="1" d="M85 8H105V18H85Z"/>
+  <path stroke="#9092a2" stroke-width="2.6" d="M16 12H31M42 11H62M42 16H62M72 11V15M121 12H142M152 11H169M152 16H169"/>
+  <path stroke="#fa7450" stroke-width="2.8" d="M33 12H36M116 12H117"/>
+  <path fill="#fcf7df" d="M14 23H176L180 48H10Z"/>
+  <path stroke-width="1.6" d="M22 24V48M34 24V48M46 24V48M58 24V48M70 24V48M82 24V48M94 24V48M106 24V48M118 24V48M130 24V48M142 24V48M154 24V48M166 24V48"/>
+  <path stroke-width="6" stroke-linecap="butt" stroke="#262338" d="M22 23V38M34 23V38M58 23V38M70 23V38M82 23V38M106 23V38M118 23V38M142 23V38M154 23V38M166 23V38"/>
+</svg>

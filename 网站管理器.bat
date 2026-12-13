@@ -12,9 +12,9 @@ if not exist ".venv\Scripts\python.exe" (
   )
   if errorlevel 1 goto failed
 )
-".venv\Scripts\python.exe" -c "import yaml, mkdocs" >nul 2>nul
+".venv\Scripts\python.exe" -c "import yaml, mkdocs, PIL.ImageTk" >nul 2>nul
 if errorlevel 1 (
-  ".venv\Scripts\python.exe" -m pip install -r requirements.txt
+  ".venv\Scripts\python.exe" -m pip install -r scripts\manager-requirements.txt
   if errorlevel 1 goto failed
 )
 if not exist ".venv\Scripts\pythonw.exe" goto failed

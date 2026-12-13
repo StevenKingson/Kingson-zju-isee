@@ -82,13 +82,14 @@
     }
   }
 
-  function attach(audio, pet, image, { enabled = true } = {}) {
+  function attach(audio, pet, image, { enabled = true, onBeat } = {}) {
     let followEnabled = Boolean(enabled);
+    let resting = false, meter = null;
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const spring = new BeatSpring();
     let context, source, analyser, detector, spectrum, waveform, preparation;
     let frame = 0, lastFrame = 0, lastSample = -Infinity, beatCount = 0;
-    const canAnimate = () => followEnabled && !pet.hidden && !document.hidden && !reducedMotion.matches
+    const canAnimate = () => (meter || (followEnabled && !resting && !pet.hidden)) && !document.hidden && !reducedMotion.matches
       && !audio.paused && !audio.ended && audio.readyState >= 3 && !audio.seeking;
     function resetPose() {
       spring.reset();
@@ -98,6 +99,7 @@
       cancelAnimationFrame(frame);
       frame = lastFrame = 0;
       resetPose();
+      meter?.(null);
       pet.dataset.rhythm = followEnabled ? "idle" : "disabled";
     }
     function tick(now) {
@@ -109,13 +111,18 @@
       if (now - lastSample >= 30) {
         lastSample = now;
         analyser.getFloatFrequencyData(spectrum);
-        analyser.getFloatTimeDomainData(waveform);
-        const result = detector.update(spectrum, waveform, now);
-        if (result.onset) {
-          strength = result.strength;
-          pet.dataset.rhythmBeats = String(++beatCount);
+        if (meter) meter(spectrum);
+        else {
+          analyser.getFloatTimeDomainData(waveform);
+          const result = detector.update(spectrum, waveform, now);
+          if (result.onset) {
+            strength = result.strength;
+            pet.dataset.rhythmBeats = String(++beatCount);
+            if (!pet.classList.contains("is-dragging")) onBeat?.(now, strength);
+          }
         }
       }
+      if (meter) { frame = requestAnimationFrame(tick); return; }
       if (pet.classList.contains("is-dragging")) resetPose();
       else {
         const scale = spring.step(seconds, strength);
@@ -134,7 +141,7 @@
     async function prepare() {
       const AudioContext = global.AudioContext || global.webkitAudioContext;
       // Once routed through Web Audio, retain that audible path even with motion off.
-      if (!AudioContext || ((!followEnabled || reducedMotion.matches) && !source)) return false;
+      if (!AudioContext || (((!followEnabled && !meter) || reducedMotion.matches) && !source)) return false;
       // Autoplay must not be rerouted into a suspended context and become silent.
       if (!context && audio.paused && navigator.userActivation && !navigator.userActivation.hasBeenActive) return false;
       if (preparation) {
@@ -152,7 +159,7 @@
           }
           if (context.state !== "running") await context.resume();
           if (context.state !== "running") return false;
-          if (!source && (!followEnabled || reducedMotion.matches)) return false;
+          if (!source && ((!followEnabled && !meter) || reducedMotion.matches)) return false;
           if (!source) {
             analyser = context.createAnalyser();
             analyser.fftSize = 2048;
@@ -199,7 +206,19 @@
       sync();
       if (followEnabled && !audio.paused) void prepare();
     }
-    return { prepare, setEnabled };
+    function setResting(value) {
+      if (value === resting) return;
+      resting = value;
+      sync();
+    }
+    function setMeter(render) {
+      if (meter === render) return;
+      stop();
+      meter = render;
+      sync();
+      if (meter && !audio.paused) void prepare();
+    }
+    return { prepare, setEnabled, setResting, setMeter };
   }
 
   const api = { OnsetDetector, BeatSpring, attach };

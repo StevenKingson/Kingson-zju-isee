@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 110" fill="none" stroke="#502f42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <title>田井中律的黄色架子鼓</title>
+  <path d="M19 9V88M133 12V87M51 47L40 101M106 47L116 101M6 98L19 85L32 97M121 98L133 86L147 98M140 39V90" stroke-width="3.5" stroke="#594f56"/>
+  <g fill="#e4b54c">
+    <ellipse cx="25" cy="13" rx="23" ry="5" transform="rotate(12 25 13)"/>
+    <ellipse cx="130" cy="14" rx="24" ry="5" transform="rotate(-12 130 14)"/>
+    <ellipse cx="138" cy="38" rx="16" ry="4"/>
+    <path d="M24 7V10M130 8V11M138 32V35"/>
+  </g>
+  <g fill="#f7c348">
+    <rect x="7" y="54" width="43" height="31" rx="5"/>
+    <rect x="107" y="55" width="39" height="18" rx="4"/>
+    <rect x="48" y="27" width="42" height="25" rx="4" transform="rotate(9 69 39)"/>
+  </g>
+  <g fill="#fff8ea">
+    <ellipse cx="69" cy="28" rx="21" ry="6" transform="rotate(9 69 39)"/>
+    <ellipse cx="28" cy="54" rx="21.5" ry="6"/>
+    <ellipse cx="126.5" cy="55" rx="19.5" ry="5"/>
+  </g>
+  <path d="M56 35L54 46M82 38L80 48M14 61V80M37 61V80M116 61V69M137 61V69" stroke-width="3.5" stroke="#7e7373"/>
+  <circle cx="78" cy="75" r="32" fill="#ffca52" stroke-width="3"/>
+  <circle cx="78" cy="75" r="27" fill="#ddd6cf" stroke="#635358"/>
+  <path d="M55 63Q62 50 78 50" stroke="#fff7e5" stroke-width="3"/>
+</svg>
