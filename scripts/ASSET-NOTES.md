@@ -54,7 +54,9 @@ Transparent background extraction asset for a website desktop companion. Edit th
 
 内置 image_gen 参考主页概念图生成部室插画。横竖版分别调整白天自然光和夜间吊灯，夜间不挂彩灯。网页使用 `docs/assets/home/` 下的 `room-day.webp`、`room-night.webp`、`mobile-day.webp` 和 `mobile-night.webp`。夜晚的灯芯与暖光由 `docs/stylesheets/homepage.css` 的 `.room-canvas::after` 按吊灯位置叠加。
 
-本地原稿在 `output/home-sandbox/artwork/`。新版沿用暖木色座椅，结合《轻音资料设定集》文件 08、015、082、083 调整文具、部室和乐器。白天保留茶点，夜晚只留洗净的杯碟。横竖版原稿为 `output/home-sandbox/settei/wood-*.png`，生成提示词在同目录 `prompts.md`。设定集扫描件未放入网站。
+本地原稿在 `output/home-sandbox/artwork/`。新版沿用暖木色座椅，结合《轻音资料设定集》文件 08、015、082、083 调整文具、部室和乐器。白天保留茶点，夜晚只留洗净的杯碟。横竖版原稿为 `output/home-sandbox/settei/wood-*.png`，生成提示词在同目录 `prompts.md`。
+
+2026-12-14 新增 `docs/assets/artbooks/k-on-settei/`。将用户提供的 108 张 PNG 按原编号转为 WebP，等比缩放至 2600 × 3400 以内，质量 86。原始扫描件保留在本机。`album.json` 中的 `"background": false` 将整本设定集排除在主页候选图片之外。
 
 底图只画空白相页。`docs/index.md` 的 `data-photo` 对应站内《轻音少女》官方画集 2009–2012 的 049（左页）、080（右上）和 112（右下）。进入部室后 `docs/javascripts/homepage.js` 在浏览器中把原图缩小到相纸上，`docs/stylesheets/homepage.css` 的 `.room-photos` 控制透视角度。原画文件保持不变。
 

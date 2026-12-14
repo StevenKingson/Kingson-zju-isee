@@ -65,7 +65,7 @@ hide:
   <dialog class="art-preferences" aria-labelledby="art-settings-title" closedby="any">
     <div class="art-heading"><strong id="art-settings-title">背景与收藏</strong><button type="button" data-dismiss data-icon="close" aria-label="关闭背景偏好"></button></div>
     <fieldset><legend>下次打开主页时</legend>
-      <label><input type="radio" name="wallpaper" value="all" checked>从全部画集随机选取</label>
+      <label><input type="radio" name="wallpaper" value="all" checked>从全部背景插图随机选取</label>
       <label><input type="radio" name="wallpaper" value="favorites">只从收藏中随机选取</label>
       <label><input type="radio" name="wallpaper" value="fixed">固定当前图片</label>
     </fieldset>

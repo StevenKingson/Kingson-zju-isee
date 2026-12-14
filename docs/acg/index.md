@@ -17,7 +17,7 @@ hide:
   <a class="acg-card" href="gallery/">
     <span class="acg-card-label">ART & AFTERNOON TEA · 02</span>
     <strong>快来看轻音少女美图</strong>
-    <span>一页一页翻看轻音少女画集，找回放课后的好心情。</span>
+    <span>翻看官方画集和资料设定集，看看轻音部的乐器、服装和部室。</span>
     <span class="acg-card-arrow">打开画集 →</span>
   </a>
 </div>

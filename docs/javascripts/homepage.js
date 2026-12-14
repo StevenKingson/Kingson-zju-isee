@@ -20,7 +20,7 @@
     host.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24"><path d="' + paths[name] + '"/></svg>';
   }
   function catalog(albums) {
-    return albums.flatMap(album => album.images.map(picture => ({
+    return albums.filter(album => album.background !== false).flatMap(album => album.images.map(picture => ({
       key: album.id + "/" + picture.number,
       id: album.id, number: String(picture.number).padStart(3, "0"), src: picture.src
     })));
@@ -166,6 +166,7 @@
     function setAlbums(albums) {
       if (signal.aborted) return;
       items = catalog(albums);
+      if (!items.length) return notify("暂无可用的背景插图");
       let stored;
       try { stored = JSON.parse(localStorage.getItem(storage)); } catch {}
       preference = pool(items, stored || {});

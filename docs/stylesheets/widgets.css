@@ -47,10 +47,15 @@ html[data-tea-theme="night"] .acg-card-label,
 html[data-tea-theme="night"] .acg-card-arrow { color: #efa6d0; }
 html[data-tea-theme="night"] .artbook { background: #24232e; border-color: #49404f; }
 html[data-tea-theme="night"] .artbook-viewport { background: #17151d; border-color: #49404f; }
-html[data-tea-theme="night"] .artbook select,
 html[data-tea-theme="night"] .artbook input,
 html[data-tea-theme="night"] .artbook button { color: #eee4ec; background: #2e2937; border-color: #675568; }
 html[data-tea-theme="night"] .artbook button:hover:enabled { background: #43384a; }
+html[data-tea-theme="night"] .album-switch button[aria-pressed="true"],
+html[data-tea-theme="night"] .album-switch button[aria-pressed="true"]:hover:enabled {
+  color: #341e30;
+  background: #efb3cf;
+  border-color: #efb3cf;
+}
 html[data-tea-theme="night"] #album-description,
 html[data-tea-theme="night"] #artbook-status,
 html[data-tea-theme="night"] #artbook-placeholder { color: #bcb0bf; }

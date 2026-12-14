@@ -30,7 +30,12 @@ for folder in sorted(ARTBOOKS.iterdir()):
     if len({item["number"] for item in images}) != len(images):
         raise ValueError(f"Duplicate image numbers in {folder.name}; use unique numeric filenames.")
     if images:
+        background = metadata.get("background", True)
+        if not isinstance(background, bool):
+            raise ValueError(f"Use true or false for background in {metadata_path}")
         albums.append({"id": folder.name, "title": metadata.get("title", folder.name),
+                       "label": metadata.get("label", metadata.get("title", folder.name)),
+                       "background": background,
                        "description": metadata.get("description", ""), "images": images})
 
 output = DOCS / "assets" / "gallery.json"

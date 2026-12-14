@@ -3,6 +3,8 @@
     {
       "id": "k-on-2009-2012",
       "title": "《轻音少女》官方画集 · 2009–2012",
+      "label": "官方画集",
+      "background": true,
       "description": "K-ON! ILLUSTRATION ARCHIVES 2009–2012",
       "images": [
         {
@@ -2119,6 +2121,555 @@
           "number": 423,
           "name": "423.jpg",
           "src": "assets/artbooks/k-on-2009-2012/423.jpg"
+        }
+      ]
+    },
+    {
+      "id": "k-on-settei",
+      "title": "《轻音少女》资料设定集",
+      "label": "资料设定集",
+      "background": false,
+      "description": "角色与服装、乐器、轻音部室等设定资料",
+      "images": [
+        {
+          "number": 1,
+          "name": "001.webp",
+          "src": "assets/artbooks/k-on-settei/001.webp"
+        },
+        {
+          "number": 2,
+          "name": "002.webp",
+          "src": "assets/artbooks/k-on-settei/002.webp"
+        },
+        {
+          "number": 3,
+          "name": "003.webp",
+          "src": "assets/artbooks/k-on-settei/003.webp"
+        },
+        {
+          "number": 4,
+          "name": "004.webp",
+          "src": "assets/artbooks/k-on-settei/004.webp"
+        },
+        {
+          "number": 5,
+          "name": "005.webp",
+          "src": "assets/artbooks/k-on-settei/005.webp"
+        },
+        {
+          "number": 6,
+          "name": "006.webp",
+          "src": "assets/artbooks/k-on-settei/006.webp"
+        },
+        {
+          "number": 7,
+          "name": "007.webp",
+          "src": "assets/artbooks/k-on-settei/007.webp"
+        },
+        {
+          "number": 8,
+          "name": "008.webp",
+          "src": "assets/artbooks/k-on-settei/008.webp"
+        },
+        {
+          "number": 9,
+          "name": "009.webp",
+          "src": "assets/artbooks/k-on-settei/009.webp"
+        },
+        {
+          "number": 10,
+          "name": "010.webp",
+          "src": "assets/artbooks/k-on-settei/010.webp"
+        },
+        {
+          "number": 11,
+          "name": "011.webp",
+          "src": "assets/artbooks/k-on-settei/011.webp"
+        },
+        {
+          "number": 12,
+          "name": "012.webp",
+          "src": "assets/artbooks/k-on-settei/012.webp"
+        },
+        {
+          "number": 13,
+          "name": "013.webp",
+          "src": "assets/artbooks/k-on-settei/013.webp"
+        },
+        {
+          "number": 14,
+          "name": "014.webp",
+          "src": "assets/artbooks/k-on-settei/014.webp"
+        },
+        {
+          "number": 15,
+          "name": "015.webp",
+          "src": "assets/artbooks/k-on-settei/015.webp"
+        },
+        {
+          "number": 16,
+          "name": "016.webp",
+          "src": "assets/artbooks/k-on-settei/016.webp"
+        },
+        {
+          "number": 17,
+          "name": "017.webp",
+          "src": "assets/artbooks/k-on-settei/017.webp"
+        },
+        {
+          "number": 18,
+          "name": "018.webp",
+          "src": "assets/artbooks/k-on-settei/018.webp"
+        },
+        {
+          "number": 19,
+          "name": "019.webp",
+          "src": "assets/artbooks/k-on-settei/019.webp"
+        },
+        {
+          "number": 20,
+          "name": "020.webp",
+          "src": "assets/artbooks/k-on-settei/020.webp"
+        },
+        {
+          "number": 21,
+          "name": "021.webp",
+          "src": "assets/artbooks/k-on-settei/021.webp"
+        },
+        {
+          "number": 22,
+          "name": "022.webp",
+          "src": "assets/artbooks/k-on-settei/022.webp"
+        },
+        {
+          "number": 23,
+          "name": "023.webp",
+          "src": "assets/artbooks/k-on-settei/023.webp"
+        },
+        {
+          "number": 24,
+          "name": "024.webp",
+          "src": "assets/artbooks/k-on-settei/024.webp"
+        },
+        {
+          "number": 25,
+          "name": "025.webp",
+          "src": "assets/artbooks/k-on-settei/025.webp"
+        },
+        {
+          "number": 26,
+          "name": "026.webp",
+          "src": "assets/artbooks/k-on-settei/026.webp"
+        },
+        {
+          "number": 27,
+          "name": "027.webp",
+          "src": "assets/artbooks/k-on-settei/027.webp"
+        },
+        {
+          "number": 28,
+          "name": "028.webp",
+          "src": "assets/artbooks/k-on-settei/028.webp"
+        },
+        {
+          "number": 29,
+          "name": "029.webp",
+          "src": "assets/artbooks/k-on-settei/029.webp"
+        },
+        {
+          "number": 30,
+          "name": "030.webp",
+          "src": "assets/artbooks/k-on-settei/030.webp"
+        },
+        {
+          "number": 31,
+          "name": "031.webp",
+          "src": "assets/artbooks/k-on-settei/031.webp"
+        },
+        {
+          "number": 32,
+          "name": "032.webp",
+          "src": "assets/artbooks/k-on-settei/032.webp"
+        },
+        {
+          "number": 33,
+          "name": "033.webp",
+          "src": "assets/artbooks/k-on-settei/033.webp"
+        },
+        {
+          "number": 34,
+          "name": "034.webp",
+          "src": "assets/artbooks/k-on-settei/034.webp"
+        },
+        {
+          "number": 35,
+          "name": "035.webp",
+          "src": "assets/artbooks/k-on-settei/035.webp"
+        },
+        {
+          "number": 36,
+          "name": "036.webp",
+          "src": "assets/artbooks/k-on-settei/036.webp"
+        },
+        {
+          "number": 37,
+          "name": "037.webp",
+          "src": "assets/artbooks/k-on-settei/037.webp"
+        },
+        {
+          "number": 38,
+          "name": "038.webp",
+          "src": "assets/artbooks/k-on-settei/038.webp"
+        },
+        {
+          "number": 39,
+          "name": "039.webp",
+          "src": "assets/artbooks/k-on-settei/039.webp"
+        },
+        {
+          "number": 40,
+          "name": "040.webp",
+          "src": "assets/artbooks/k-on-settei/040.webp"
+        },
+        {
+          "number": 41,
+          "name": "041.webp",
+          "src": "assets/artbooks/k-on-settei/041.webp"
+        },
+        {
+          "number": 42,
+          "name": "042.webp",
+          "src": "assets/artbooks/k-on-settei/042.webp"
+        },
+        {
+          "number": 43,
+          "name": "043.webp",
+          "src": "assets/artbooks/k-on-settei/043.webp"
+        },
+        {
+          "number": 44,
+          "name": "044.webp",
+          "src": "assets/artbooks/k-on-settei/044.webp"
+        },
+        {
+          "number": 45,
+          "name": "045.webp",
+          "src": "assets/artbooks/k-on-settei/045.webp"
+        },
+        {
+          "number": 46,
+          "name": "046.webp",
+          "src": "assets/artbooks/k-on-settei/046.webp"
+        },
+        {
+          "number": 47,
+          "name": "047.webp",
+          "src": "assets/artbooks/k-on-settei/047.webp"
+        },
+        {
+          "number": 48,
+          "name": "048.webp",
+          "src": "assets/artbooks/k-on-settei/048.webp"
+        },
+        {
+          "number": 49,
+          "name": "049.webp",
+          "src": "assets/artbooks/k-on-settei/049.webp"
+        },
+        {
+          "number": 50,
+          "name": "050.webp",
+          "src": "assets/artbooks/k-on-settei/050.webp"
+        },
+        {
+          "number": 51,
+          "name": "051.webp",
+          "src": "assets/artbooks/k-on-settei/051.webp"
+        },
+        {
+          "number": 52,
+          "name": "052.webp",
+          "src": "assets/artbooks/k-on-settei/052.webp"
+        },
+        {
+          "number": 53,
+          "name": "053.webp",
+          "src": "assets/artbooks/k-on-settei/053.webp"
+        },
+        {
+          "number": 54,
+          "name": "054.webp",
+          "src": "assets/artbooks/k-on-settei/054.webp"
+        },
+        {
+          "number": 55,
+          "name": "055.webp",
+          "src": "assets/artbooks/k-on-settei/055.webp"
+        },
+        {
+          "number": 56,
+          "name": "056.webp",
+          "src": "assets/artbooks/k-on-settei/056.webp"
+        },
+        {
+          "number": 57,
+          "name": "057.webp",
+          "src": "assets/artbooks/k-on-settei/057.webp"
+        },
+        {
+          "number": 58,
+          "name": "058.webp",
+          "src": "assets/artbooks/k-on-settei/058.webp"
+        },
+        {
+          "number": 59,
+          "name": "059.webp",
+          "src": "assets/artbooks/k-on-settei/059.webp"
+        },
+        {
+          "number": 60,
+          "name": "060.webp",
+          "src": "assets/artbooks/k-on-settei/060.webp"
+        },
+        {
+          "number": 61,
+          "name": "061.webp",
+          "src": "assets/artbooks/k-on-settei/061.webp"
+        },
+        {
+          "number": 62,
+          "name": "062.webp",
+          "src": "assets/artbooks/k-on-settei/062.webp"
+        },
+        {
+          "number": 63,
+          "name": "063.webp",
+          "src": "assets/artbooks/k-on-settei/063.webp"
+        },
+        {
+          "number": 64,
+          "name": "064.webp",
+          "src": "assets/artbooks/k-on-settei/064.webp"
+        },
+        {
+          "number": 65,
+          "name": "065.webp",
+          "src": "assets/artbooks/k-on-settei/065.webp"
+        },
+        {
+          "number": 66,
+          "name": "066.webp",
+          "src": "assets/artbooks/k-on-settei/066.webp"
+        },
+        {
+          "number": 67,
+          "name": "067.webp",
+          "src": "assets/artbooks/k-on-settei/067.webp"
+        },
+        {
+          "number": 68,
+          "name": "068.webp",
+          "src": "assets/artbooks/k-on-settei/068.webp"
+        },
+        {
+          "number": 69,
+          "name": "069.webp",
+          "src": "assets/artbooks/k-on-settei/069.webp"
+        },
+        {
+          "number": 70,
+          "name": "070.webp",
+          "src": "assets/artbooks/k-on-settei/070.webp"
+        },
+        {
+          "number": 71,
+          "name": "071.webp",
+          "src": "assets/artbooks/k-on-settei/071.webp"
+        },
+        {
+          "number": 72,
+          "name": "072.webp",
+          "src": "assets/artbooks/k-on-settei/072.webp"
+        },
+        {
+          "number": 73,
+          "name": "073.webp",
+          "src": "assets/artbooks/k-on-settei/073.webp"
+        },
+        {
+          "number": 74,
+          "name": "074.webp",
+          "src": "assets/artbooks/k-on-settei/074.webp"
+        },
+        {
+          "number": 75,
+          "name": "075.webp",
+          "src": "assets/artbooks/k-on-settei/075.webp"
+        },
+        {
+          "number": 76,
+          "name": "076.webp",
+          "src": "assets/artbooks/k-on-settei/076.webp"
+        },
+        {
+          "number": 77,
+          "name": "077.webp",
+          "src": "assets/artbooks/k-on-settei/077.webp"
+        },
+        {
+          "number": 78,
+          "name": "078.webp",
+          "src": "assets/artbooks/k-on-settei/078.webp"
+        },
+        {
+          "number": 79,
+          "name": "079.webp",
+          "src": "assets/artbooks/k-on-settei/079.webp"
+        },
+        {
+          "number": 80,
+          "name": "080.webp",
+          "src": "assets/artbooks/k-on-settei/080.webp"
+        },
+        {
+          "number": 81,
+          "name": "081.webp",
+          "src": "assets/artbooks/k-on-settei/081.webp"
+        },
+        {
+          "number": 82,
+          "name": "082.webp",
+          "src": "assets/artbooks/k-on-settei/082.webp"
+        },
+        {
+          "number": 83,
+          "name": "083.webp",
+          "src": "assets/artbooks/k-on-settei/083.webp"
+        },
+        {
+          "number": 84,
+          "name": "084.webp",
+          "src": "assets/artbooks/k-on-settei/084.webp"
+        },
+        {
+          "number": 85,
+          "name": "085.webp",
+          "src": "assets/artbooks/k-on-settei/085.webp"
+        },
+        {
+          "number": 86,
+          "name": "086.webp",
+          "src": "assets/artbooks/k-on-settei/086.webp"
+        },
+        {
+          "number": 87,
+          "name": "087.webp",
+          "src": "assets/artbooks/k-on-settei/087.webp"
+        },
+        {
+          "number": 88,
+          "name": "088.webp",
+          "src": "assets/artbooks/k-on-settei/088.webp"
+        },
+        {
+          "number": 89,
+          "name": "089.webp",
+          "src": "assets/artbooks/k-on-settei/089.webp"
+        },
+        {
+          "number": 90,
+          "name": "090.webp",
+          "src": "assets/artbooks/k-on-settei/090.webp"
+        },
+        {
+          "number": 91,
+          "name": "091.webp",
+          "src": "assets/artbooks/k-on-settei/091.webp"
+        },
+        {
+          "number": 92,
+          "name": "092.webp",
+          "src": "assets/artbooks/k-on-settei/092.webp"
+        },
+        {
+          "number": 93,
+          "name": "093.webp",
+          "src": "assets/artbooks/k-on-settei/093.webp"
+        },
+        {
+          "number": 94,
+          "name": "094.webp",
+          "src": "assets/artbooks/k-on-settei/094.webp"
+        },
+        {
+          "number": 95,
+          "name": "095.webp",
+          "src": "assets/artbooks/k-on-settei/095.webp"
+        },
+        {
+          "number": 96,
+          "name": "096.webp",
+          "src": "assets/artbooks/k-on-settei/096.webp"
+        },
+        {
+          "number": 97,
+          "name": "097.webp",
+          "src": "assets/artbooks/k-on-settei/097.webp"
+        },
+        {
+          "number": 98,
+          "name": "098.webp",
+          "src": "assets/artbooks/k-on-settei/098.webp"
+        },
+        {
+          "number": 99,
+          "name": "099.webp",
+          "src": "assets/artbooks/k-on-settei/099.webp"
+        },
+        {
+          "number": 100,
+          "name": "100.webp",
+          "src": "assets/artbooks/k-on-settei/100.webp"
+        },
+        {
+          "number": 101,
+          "name": "101.webp",
+          "src": "assets/artbooks/k-on-settei/101.webp"
+        },
+        {
+          "number": 102,
+          "name": "102.webp",
+          "src": "assets/artbooks/k-on-settei/102.webp"
+        },
+        {
+          "number": 103,
+          "name": "103.webp",
+          "src": "assets/artbooks/k-on-settei/103.webp"
+        },
+        {
+          "number": 104,
+          "name": "104.webp",
+          "src": "assets/artbooks/k-on-settei/104.webp"
+        },
+        {
+          "number": 105,
+          "name": "105.webp",
+          "src": "assets/artbooks/k-on-settei/105.webp"
+        },
+        {
+          "number": 106,
+          "name": "106.webp",
+          "src": "assets/artbooks/k-on-settei/106.webp"
+        },
+        {
+          "number": 107,
+          "name": "107.webp",
+          "src": "assets/artbooks/k-on-settei/107.webp"
+        },
+        {
+          "number": 108,
+          "name": "108.webp",
+          "src": "assets/artbooks/k-on-settei/108.webp"
         }
       ]
     }

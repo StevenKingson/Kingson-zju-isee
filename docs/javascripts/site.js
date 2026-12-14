@@ -23,7 +23,8 @@
   }
 
   function setupGallery(albums) {
-    const select = document.getElementById("album-select");
+    const switcher = gallery.querySelector(".album-switch");
+    const positions = new Map();
     const image = document.getElementById("artbook-image");
     const placeholder = document.getElementById("artbook-placeholder");
     const previous = document.getElementById("artbook-prev");
@@ -40,13 +41,22 @@
     let index = 0;
     let request = 0;
 
-    select.replaceChildren(...albums.map((item) => {
-      const option = document.createElement("option");
-      option.value = item.id;
-      option.textContent = `${item.title}（${item.images.length} 张）`;
-      return option;
+    switcher.replaceChildren(...albums.map((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.value = item.id;
+      button.title = item.title;
+      const count = document.createElement("span");
+      count.textContent = item.images.length + " 张";
+      button.append(item.label || item.title, count);
+      button.addEventListener("click", () => {
+        if (album === item) return;
+        positions.set(album.id, index);
+        album = item;
+        showImage(positions.get(item.id) ?? 0);
+      });
+      return button;
     }));
-    select.disabled = false;
     input.disabled = false;
     form.querySelector("button").disabled = false;
     fullscreen.disabled = false;
@@ -59,7 +69,9 @@
       image.classList.add("is-loading");
       placeholder.hidden = false;
       placeholder.textContent = "正在打开图片…";
-      select.value = album.id;
+      for (const button of switcher.children) {
+        button.setAttribute("aria-pressed", String(button.value === album.id));
+      }
       document.getElementById("album-description").textContent = album.description;
       previous.disabled = index === 0;
       next.disabled = index === album.images.length - 1;
@@ -73,7 +85,7 @@
       const url = new URL(location.href);
       url.searchParams.set("album", album.id);
       url.searchParams.set("image", picture.number);
-      history.replaceState(null, "", url);
+      history.replaceState(history.state, "", url);
       const pending = new Image();
       pending.onload = () => {
         if (request !== token) return;
@@ -101,10 +113,6 @@
 
     previous.addEventListener("click", () => showImage(index - 1));
     next.addEventListener("click", () => showImage(index + 1));
-    select.addEventListener("change", () => {
-      album = albums.find((item) => item.id === select.value);
-      showImage(0);
-    });
     input.addEventListener("input", () => input.setCustomValidity(""));
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -129,7 +137,7 @@
         else if (viewport.requestFullscreen) await viewport.requestFullscreen();
         else window.open(assetUrl(album.images[index].src), "_blank", "noopener");
       } catch {
-        status.textContent = "浏览器暂不允许全屏，可点击“打开原图”查看。";
+        status.textContent = "浏览器暂不允许全屏，可点击“打开大图”查看。";
       }
     });
     document.addEventListener("fullscreenchange", () => {

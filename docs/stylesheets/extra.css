@@ -79,7 +79,6 @@
 
 #album-description { width: 100%; color: #84717b; font-size: 0.6rem; }
 
-.artbook select,
 .artbook input {
   border: 1px solid #d8c6d0;
   border-radius: 0.25rem;
@@ -90,7 +89,6 @@
   color: #493740;
 }
 
-.artbook select { flex: 1; min-width: 0; }
 .artbook input { width: 4.5rem; }
 
 .artbook button {
@@ -106,6 +104,34 @@
 .artbook button:disabled { opacity: 0.45; cursor: default; }
 .artbook button:hover:enabled { background: #f5e9f0; }
 .artbook :focus-visible { outline: 2px solid #b65b91; outline-offset: 3px; }
+
+.album-switch {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  width: 100%;
+  gap: 0.4rem;
+}
+.album-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  padding: 0.55rem 0.3rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+.album-switch button span {
+  font-size: 0.62rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.album-switch button[aria-pressed="true"],
+.album-switch button[aria-pressed="true"]:hover:enabled {
+  background: #96486f;
+  border-color: #96486f;
+  color: white;
+}
 
 .artbook-viewport {
   position: relative;
@@ -137,7 +163,14 @@
 @media (max-width: 600px) {
   .artbook-heading, .artbook-controls { padding: 0.7rem; }
   #artbook-jump { margin-left: 0; width: 100%; }
-  .artbook-viewport { height: 55vh; min-height: 15rem; }
+  .artbook-viewport {
+    height: auto;
+    min-height: 15rem;
+    flex-direction: column;
+  }
+  .artbook-viewport:not(:fullscreen) #artbook-image { height: 55vh; }
+  .artbook-viewport:fullscreen #artbook-image { min-height: 0; flex: 1; }
+  .artbook-viewport .artbook-fullscreen { position: static; margin: 0.4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -5,12 +5,11 @@ hide:
 
 # 快来看轻音少女美图
 
-放课后的私人画集角落。图片会完整显示在视窗里，可以按顺序翻页，也可以输入原文件编号直接跳转。
+从官方插画到角色、乐器和部室的设定稿，选一本翻翻吧。可以按顺序翻页，也可以输入原文件编号直接跳转。
 
 <section class="artbook" aria-label="轻音少女画集浏览器" aria-busy="true">
   <div class="artbook-heading">
-    <label for="album-select">选择画集</label>
-    <select id="album-select" disabled><option>正在读取画集…</option></select>
+    <div class="album-switch" role="group" aria-label="选择画集">正在读取画集…</div>
     <span id="album-description"></span>
   </div>
   <div class="artbook-viewport" tabindex="0" aria-label="图片视窗，使用左右方向键翻页">
@@ -27,7 +26,7 @@ hide:
       <input id="artbook-number" type="number" min="1" step="1" inputmode="numeric" required disabled>
       <button type="submit" disabled>跳转</button>
     </form>
-    <a id="artbook-original" target="_blank" rel="noopener" hidden>打开原图 ↗</a>
+    <a id="artbook-original" target="_blank" rel="noopener" hidden>打开大图 ↗</a>
   </div>
   <p id="artbook-status" role="status" aria-live="polite">正在读取图片列表…</p>
 </section>
