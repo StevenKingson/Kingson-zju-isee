@@ -169,6 +169,42 @@
       "artist": "Vaundy/Cory Wong",
       "duration_seconds": 310.2,
       "album": "トドメの一撃 feat. Cory Wong"
+    },
+    {
+      "file": "Vaundy - soramimi.mp3",
+      "number": 22,
+      "title": "soramimi",
+      "artist": "Vaundy"
+    },
+    {
+      "file": "Vaundy - タイムパラドックス.mp3",
+      "number": 23,
+      "title": "タイムパラドックス",
+      "artist": "Vaundy"
+    },
+    {
+      "file": "Vaundy - 飛ぶ時.mp3",
+      "number": 24,
+      "title": "飛ぶ時",
+      "artist": "Vaundy"
+    },
+    {
+      "file": "Vaundy - 宮.mp3",
+      "number": 25,
+      "title": "宮",
+      "artist": "Vaundy"
+    },
+    {
+      "file": "Vaundy - 呼び声.mp3",
+      "number": 26,
+      "title": "呼び声",
+      "artist": "Vaundy"
+    },
+    {
+      "file": "Vaundy - 再会.mp3",
+      "number": 27,
+      "title": "再会",
+      "artist": "Vaundy"
     }
   ]
 }

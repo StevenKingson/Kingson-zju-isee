@@ -41,9 +41,9 @@
           "title": "FX战士久留美",
           "cover": "assets/anime/fx-kurumi.webp",
           "status": "正在追",
-          "completed": false,
-          "review": "",
-          "score": null,
+          "completed": true,
+          "review": "噱头大于实质的作品吧，本质推销漫画，制作质量不上不下，不过确实可以看乐子",
+          "score": 7,
           "source": "https://fxkurumi-info.com/",
           "sourceName": "FX战士久留美动画官网"
         },
@@ -52,9 +52,9 @@
           "title": "乱马1/2 第三季",
           "cover": "assets/anime/ranma3.jpg",
           "status": "正在追",
-          "completed": false,
-          "review": "",
-          "score": null,
+          "completed": true,
+          "review": "这一集经费比前两季充足多了，加上原作扎实的戏剧剧情基础，观感非常好，期待下一季",
+          "score": 8,
           "source": "https://ranma-pr.com/en/news/2400/",
           "sourceName": "乱马1/2 第三季动画官网"
         },
@@ -63,9 +63,9 @@
           "title": "某暗部的少女共栖",
           "cover": "assets/anime/dark-item.webp",
           "status": "正在追",
-          "completed": false,
-          "review": "",
-          "score": null,
+          "completed": true,
+          "review": "个人觉得挺好看的，虽然剧情节奏比较慢，但是角色刻画都比较细致，作画也很养眼",
+          "score": 7,
           "source": "https://toaru-project.com/item/",
           "sourceName": "某暗部的少女共栖动画官网"
         }
