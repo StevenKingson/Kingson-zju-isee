@@ -114,7 +114,8 @@
     const status = make("span", "reading-feedback");
     status.setAttribute("role", "status");
     bar.append(bookmarkButton(heading.textContent.trim(), path), link("我的书签 ↗", "desk/"), status);
-    heading.after(bar);
+    // Keep the record cover clear and put its reading tools beside the biography.
+    (document.querySelector(".about-story h2") || heading).after(bar);
     refreshBookmarks();
   }
 

@@ -206,7 +206,7 @@
       const track = tracks[current];
       nowPlaying.textContent = `${audio.paused ? "已选" : "正在播放"} · ${activePlaylist?.title || ""} · ${track.title}${track.artist ? " · " + track.artist : ""}`;
     }
-    syncHomePlayer();
+    syncPagePlayer();
   }
   async function play() {
     try {
@@ -291,22 +291,24 @@
     if (audio.paused) void play(); else audio.pause();
   });
   randomButton.addEventListener("click", () => randomTrack());
-  // The title and room use the same persistent audio element and shuffle bag as the header.
-  function syncHomePlayer() {
-    const player = document.querySelector(".home-player");
+  // The title, room and profile all control the persistent player in the header.
+  function syncPagePlayer() {
+    const player = document.querySelector(".home-player, .about-hero");
     if (!player) return;
     const track = tracks[current];
+    const profile = player.classList.contains("about-hero");
     const label = player.querySelector(".player-title");
-    label.textContent = track?.title || "歌曲目录";
-    label.title = track ? track.title + " · 打开歌曲目录" : "打开歌曲目录";
-    player.dataset.playing = String(!audio.paused);
+    const artist = profile && track && (track.artist || activePlaylist?.title);
+    label.textContent = artist ? artist + " · " + track.title : track?.title || "歌曲目录";
+    label.title = track ? label.textContent + " · 打开歌曲目录" : "打开歌曲目录";
+    player.dataset.playing = String(!audio.paused && (!profile || audio.readyState >= 3));
     const play = player.querySelector("[data-play]");
     play.title = audio.paused ? "播放背景音乐" : "暂停背景音乐";
     play.setAttribute("aria-label", play.title);
     for (const button of player.querySelectorAll("[data-play], [data-next], [data-prev]")) {
       button.disabled = !track;
     }
-    syncProgress(player);
+    if (!profile) syncProgress(player);
   }
   function syncProgress(player) {
     const seek = player.querySelector(".player-seek");
@@ -315,8 +317,8 @@
     seek.value = String(Math.round(percent * 1000));
     seek.style.setProperty("--elapsed", (percent * 100) + "%");
   }
-  function mountHomePlayer() {
-    const player = document.querySelector(".home-player");
+  function mountPagePlayer() {
+    const player = document.querySelector(".home-player, .about-hero");
     if (!player) { petRhythm?.setMeter(null); return; }
     const bars = player.querySelectorAll(".player-bands i");
     const limits = [2, 5, 12, 24, 48, 96, 190, 350];
@@ -329,9 +331,11 @@
         bar.style.transform = "scaleY(" + Math.max(.12, Math.min(1, (peak + 79) / 58)) + ")";
       });
     });
+    syncPagePlayer();
     if (player.dataset.mounted) return;
     player.dataset.mounted = "true";
     player.querySelector("[data-play]").addEventListener("click", () => playButton.click());
+    if (player.classList.contains("about-hero")) return;
     player.querySelector("[data-next]").addEventListener("click", () => randomTrack());
     player.querySelector("[data-prev]").addEventListener("click", () => {
       if (tracks.length) selectTrack(playHistory.pop() ?? (current + tracks.length - 1) % tracks.length, true, 0, false);
@@ -340,7 +344,6 @@
       void seekTo(Number(event.target.value) / 1000 * audio.duration);
       syncProgress(player);
     });
-    syncHomePlayer();
   }
   for (const name of ["timeupdate", "durationchange", "loadedmetadata", "emptied"]) {
     audio.addEventListener(name, () => {
@@ -416,11 +419,13 @@
   petRhythm = window.TeaMusicRhythm?.attach(audio, pet, beatLayer, { enabled: followBgm, onBeat: companion.beat });
   // Move only the artwork: the draggable container keeps its position and hit area.
   audio.addEventListener("playing", () => {
+    syncPagePlayer();
     pet.classList.add("is-playing");
     if (followBgm) companion.track(tracks[current]);
   });
   for (const event of ["pause", "ended", "waiting", "emptied", "error"]) {
     audio.addEventListener(event, () => {
+      syncPagePlayer();
       pet.classList.remove("is-playing");
       if (event !== "waiting") companion.stopMusic();
     });
@@ -674,7 +679,7 @@
     document.querySelector(".md-header__inner")?.append(tools);
     document.body.dataset.mdColorScheme = theme === "night" ? "slate" : "default";
     openPanel(false);
-    mountHomePlayer();
+    mountPagePlayer();
     setupCourse();
     scheduleBackToTop();
     void setupGuestbook();
