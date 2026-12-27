@@ -432,6 +432,33 @@
           "artist": "Vaundy",
           "version": "",
           "duration": null
+        },
+        {
+          "id": "vaundy/Vaundy - The SILENCE.mp3",
+          "title": "The SILENCE",
+          "number": 28,
+          "src": "assets/music/vaundy/Vaundy%20-%20The%20SILENCE.mp3",
+          "artist": "Vaundy",
+          "version": "",
+          "duration": null
+        },
+        {
+          "id": "vaundy/Vaundy - イデアが溢れて眠れない.mp3",
+          "title": "イデアが溢れて眠れない",
+          "number": 29,
+          "src": "assets/music/vaundy/Vaundy%20-%20%E3%82%A4%E3%83%87%E3%82%A2%E3%81%8C%E6%BA%A2%E3%82%8C%E3%81%A6%E7%9C%A0%E3%82%8C%E3%81%AA%E3%81%84.mp3",
+          "artist": "Vaundy",
+          "version": "",
+          "duration": null
+        },
+        {
+          "id": "vaundy/Vaundy - カーニバル.mp3",
+          "title": "カーニバル",
+          "number": 30,
+          "src": "assets/music/vaundy/Vaundy%20-%20%E3%82%AB%E3%83%BC%E3%83%8B%E3%83%90%E3%83%AB.mp3",
+          "artist": "Vaundy",
+          "version": "",
+          "duration": null
         }
       ]
     }
