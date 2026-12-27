@@ -12,6 +12,7 @@ from urllib.parse import unquote
 
 from PIL import Image, ImageOps, ImageTk
 
+from manager_windows import place_dialog
 from visual_markdown import Block, KINDS, PLAIN, parse, serialize, table_rows, valid_link
 from visual_table import edit_table
 
@@ -531,9 +532,7 @@ class RichEditor(ttk.Frame):
         parent = self.winfo_toplevel()
         dialog = tk.Toplevel(parent)
         dialog.title("编辑链接" if href else "插入链接")
-        dialog.transient(parent)
-        dialog.geometry(f"465x220+{parent.winfo_rootx()+90}+{parent.winfo_rooty()+120}")
-        dialog.grab_set()
+        place_dialog(dialog, parent, 465, 220)
         frame = ttk.Frame(dialog, padding=16)
         frame.pack(fill="both", expand=True)
         title = tk.StringVar(value=block.text[a:b])

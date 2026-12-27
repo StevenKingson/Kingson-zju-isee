@@ -1,6 +1,7 @@
 """Edit ordinary pipe tables without exposing Markdown delimiters."""
 import tkinter as tk
 from tkinter import messagebox, ttk
+from manager_windows import place_dialog
 from visual_markdown import cell_markdown, cell_text, inline, table_rows
 
 
@@ -9,14 +10,10 @@ def edit_table(parent, raw, on_save):
     if not rows:
         return
     dialog = tk.Toplevel(parent)
-    dialog.transient(parent)
     dialog.title("编辑表格" if raw else "插入表格")
     width = min(900, max(630, 210 * len(rows[0]) + 100))
     height = min(540, max(350, 42 * len(rows) + 155))
-    x = max(0, parent.winfo_rootx() + (parent.winfo_width() - width) // 2)
-    y = max(0, parent.winfo_rooty() + (parent.winfo_height() - height) // 2)
-    dialog.geometry(f"{width}x{height}+{x}+{y}")
-    dialog.grab_set()
+    place_dialog(dialog, parent, width, height)
     frame = ttk.Frame(dialog, padding=14)
     frame.pack(fill="both", expand=True)
     frame.columnconfigure(0, weight=1)

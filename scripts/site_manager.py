@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from datetime import datetime
+import errno
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -22,6 +23,7 @@ import webbrowser
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hooks"))
 from diary_reviews import serve_handler
+from manager_windows import TITLE, check_visible, place_dialog, restore_running
 from visual_editor import RichEditor
 
 from site_manager_data import (
@@ -64,6 +66,12 @@ def choose_files(parent, title, extensions):
     return filedialog.askopenfilenames(parent=parent, title=title, filetypes=[(title, pattern)])
 
 
+class AlreadyRunning(EditError):
+    def __init__(self, pid):
+        super().__init__("网站管理器已经打开。请在原窗口继续编辑。")
+        self.pid = pid
+
+
 @contextmanager
 def manager_lock(project):
     directory = project.root / "output"
@@ -78,18 +86,25 @@ def manager_lock(project):
                 import fcntl
                 fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as error:
-            raise EditError("网站管理器已经打开。请在原窗口继续编辑。") from error
+            if error.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                raise
+            # Only byte zero is locked. Older versions left the file empty.
+            stream.seek(1)
+            owner = stream.read(16).strip()
+            raise AlreadyRunning(int(owner) if owner.isdigit() else None) from error
+        if os.name == "nt":
+            if not stream.seek(0, 2):
+                stream.write(b"0")
+            stream.truncate(1)
+            stream.write(str(os.getpid()).encode("ascii"))
+            stream.flush()
         yield
 
 
 def tm_window(parent, title, width, height):
     window = tk.Toplevel(parent, background=BG)
     window.title(title)
-    window.transient(parent)
-    left = max(0, parent.winfo_rootx() + (parent.winfo_width() - width) // 2)
-    top = max(0, parent.winfo_rooty() + (parent.winfo_height() - height) // 2)
-    window.geometry(f"{width}x{height}+{left}+{top}")
-    window.grab_set()
+    place_dialog(window, parent, width, height)
     return window
 
 
@@ -743,10 +758,12 @@ class Manager:
         self.state_path = self.output / "site-manager.json"
         self.state = self.load_state()
         self.busy = False
+        self.job_tab = None
+        self.close_after_job = tk.BooleanVar(value=False)
         self.preview = None
         self.status = tk.StringVar(value="选中一个条目即可编辑。")
         self.style()
-        root.title("茶会 · 网站管理器")
+        root.title(TITLE)
         root.configure(background=BG)
         root.geometry(f"1100x{max(660, min(860, root.winfo_screenheight() - 110))}")
         root.minsize(990, 660)
@@ -780,6 +797,23 @@ class Manager:
                            (self.music, "BGM 歌单"), (self.release, "更新日志")]:
             self.tabs.add(tab, text=label)
         root.bind("<Control-s>", self.shortcut_save)
+        root.bind("<Escape>", self.dismiss_job)
+        self.visibility_check = None
+        if sys.platform == "win32":
+            root.bind("<Map>", self.on_restore, add=True)
+            root.bind("<FocusIn>", self.on_restore, add=True)
+            root.bind("<Configure>", self.on_restore, add=True)
+
+    def on_restore(self, event):
+        if event.widget is not self.root and event.type != tk.EventType.FocusIn:
+            return
+        if self.visibility_check:
+            self.root.after_cancel(self.visibility_check)
+        self.visibility_check = self.root.after(220, self.check_windows)
+
+    def check_windows(self):
+        self.visibility_check = None
+        check_visible(self.root)
 
     def style(self):
         style = ttk.Style(self.root)
@@ -841,6 +875,8 @@ class Manager:
             messagebox.showerror("网站管理器", text, parent=parent or self.root)
 
     def shortcut_save(self, event=None):
+        if self.busy:
+            return "break"
         current = self.tabs.select()
         if current == str(self.pages):
             self.perform(self.pages.save)
@@ -848,7 +884,7 @@ class Manager:
             self.perform(self.anime.save)
         elif current == str(self.music):
             self.perform(self.music.save_track if self.music.track_dirty() else self.music.save_playlist_name)
-        else:
+        elif current == str(self.release):
             self.perform(self.release.save_draft)
         return "break"
 
@@ -877,7 +913,10 @@ class Manager:
         return True
 
     def review_upload(self):
-        if self.busy or not self.saved_editors():
+        if self.busy:
+            self.tabs.select(self.job_tab)
+            return
+        if not self.saved_editors():
             return
         self.tabs.select(self.release)
         self.release.save_draft()
@@ -932,7 +971,10 @@ class Manager:
         self.status.set("GitHub 上传流程已完成。可在 GitHub Actions 查看部署。")
 
     def show_preview(self):
-        if self.busy or not self.saved_editors():
+        if self.busy:
+            self.tabs.select(self.job_tab)
+            return
+        if not self.saved_editors():
             return
         if self.preview is None:
             handler = partial(PreviewHandler, directory=str(self.output / "manager-preview"))
@@ -945,15 +987,37 @@ class Manager:
         self.run_job("本机预览", ["--preview-port", str(address)], self.preview_complete)
 
     def preview_complete(self):
+        if self.close_after_job.get():
+            return
         port = self.preview.server_port
         webbrowser.open(f"http://127.0.0.1:{port}/")
         self.status.set(f"本机预览已打开。端口 {port}，再次点击可刷新内容。")
 
+    def dismiss_job(self, event=None):
+        if self.job_tab is not None and not self.busy and self.tabs.select() == str(self.job_tab):
+            self.tabs.select(self.previous_tab)
+            self.job_tab.destroy()
+            self.job_tab = None
+            return "break"
+
     def run_job(self, title, arguments, on_success):
-        window = tm_window(self.root, title, 820, 530)
-        frame = ttk.Frame(window, padding=14)
-        frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text=title, font=("Microsoft YaHei UI", 15, "bold")).pack(anchor="w", pady=(0, 8))
+        # Keep all progress inside the main window. A transient window with a Tk
+        # grab can disappear during a display change and block the entire editor.
+        if self.busy:
+            return
+        if self.job_tab is not None:
+            if self.tabs.select() == str(self.job_tab):
+                self.tabs.select(self.previous_tab)
+            self.job_tab.destroy()
+        self.previous_tab = self.tabs.select()
+        frame = self.job_tab = ttk.Frame(self.tabs, padding=14)
+        self.tabs.add(frame, text="任务进度")
+        self.tabs.select(frame)
+        editing_tabs = [self.pages, self.anime, self.music, self.release]
+        for tab in editing_tabs:
+            self.tabs.tab(tab, state="disabled")
+        heading = ttk.Label(frame, text=f"{title}进行中…", font=("Microsoft YaHei UI", 15, "bold"))
+        heading.pack(anchor="w", pady=(0, 8))
         output = editor(frame, height=14, font=("Consolas", 10))
         output.pack(fill="both", expand=True)
         output.configure(state="disabled")
@@ -964,42 +1028,51 @@ class Manager:
         progress.start(14)
         if title == "GitHub 上传":
             ttk.Button(controls, text="查看 GitHub Actions", command=lambda: webbrowser.open(ACTIONS)).pack(side="left", padx=8)
-        ttk.Button(controls, text="关闭窗口", command=window.destroy, state="disabled").pack(side="right")
-        close_button = controls.winfo_children()[-1]
-        window.protocol("WM_DELETE_WINDOW", lambda: None)
+        self.close_after_job.set(False)
+        exit_option = ttk.Checkbutton(controls, text="任务结束后退出管理器", variable=self.close_after_job)
+        exit_option.pack(side="right")
         self.busy = True
+        self.status.set(f"{title}进行中。任务结束后可继续编辑。")
         messages = queue.Queue()
 
         def work():
-            env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
-            python = Path(sys.executable)
-            if python.name.lower() == "pythonw.exe":
-                python = python.with_name("python.exe")
+            code = 1
             try:
+                env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+                python = Path(sys.executable)
+                if python.name.lower() == "pythonw.exe":
+                    python = python.with_name("python.exe")
                 with subprocess.Popen([str(python), "scripts/upload-github.py", *arguments],
                         cwd=self.project.root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                         encoding="utf-8", errors="replace",
                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
                     for line in process.stdout:
                         messages.put(line)
-                    messages.put(process.wait())
-            except OSError as error:
+                    code = process.wait()
+            except Exception as error:
                 messages.put(str(error) + "\n")
-                messages.put(1)
+            finally:
+                messages.put(code)
 
         def finish(code):
             self.busy = False
+            for tab in editing_tabs:
+                self.tabs.tab(tab, state="normal")
             progress.stop()
-            close_button.configure(state="normal")
-            window.protocol("WM_DELETE_WINDOW", window.destroy)
+            progress.destroy()
+            exit_option.destroy()
+            heading.configure(text=title + ("已完成" if code == 0 else "未完成"))
+            ttk.Button(controls, text="返回编辑", command=self.dismiss_job).pack(side="right")
             if code == 0:
-                self.perform(on_success, window)
+                self.perform(on_success)
             else:
                 self.status.set(f"{title}未完成。保存的内容仍在本机，请查看窗口里的报错。")
+            if self.close_after_job.get():
+                self.root.after_idle(self.close)
 
         def drain():
             batch = []
-            while True:
+            for _ in range(250):
                 try:
                     message = messages.get_nowait()
                 except queue.Empty:
@@ -1012,7 +1085,11 @@ class Manager:
             self.append_output(output, "".join(batch))
             self.root.after(100, drain)
 
-        threading.Thread(target=work, daemon=True).start()
+        try:
+            threading.Thread(target=work, daemon=True).start()
+        except RuntimeError:
+            finish(1)
+            raise
         self.root.after(100, drain)
 
     @staticmethod
@@ -1025,12 +1102,17 @@ class Manager:
 
     def close(self):
         if self.busy:
+            self.tabs.select(self.job_tab)
+            self.close_after_job.set(True)
+            self.status.set("任务结束后将退出管理器。取消勾选可继续使用。")
             return
         if any(p.dirty() for p in (self.pages, self.anime, self.music)) or self.release.unsaved_preset():
             if not messagebox.askyesno("有未保存的内容", "退出并放弃编辑框内还没保存的内容？", parent=self.root):
                 return
         self.state["draft"] = contents(self.release.draft)
         self.save_state()
+        if self.visibility_check:
+            self.root.after_cancel(self.visibility_check)
         if self.preview:
             self.preview.shutdown()
             self.preview.server_close()
@@ -1041,21 +1123,45 @@ def main():
     parser = argparse.ArgumentParser(description="茶会网站管理器")
     parser.add_argument("--project", type=Path, default=ROOT,
                         help="使用另一份同结构的网站目录（用于本机演练）")
+    parser.add_argument("--restore-secondary", action="store_true",
+                        help="仅将已打开的管理器移回副屏，不切换前台应用")
     args = parser.parse_args()
     project = SiteProject(args.project)
-    root = tk.Tk()
-    root.withdraw()
+    root = None
     try:
         with manager_lock(project):
+            if args.restore_secondary:
+                print("没有已打开的管理器。")
+                return 1
+            root = tk.Tk()
+            root.withdraw()
             app = Manager(root, project)
             root.report_callback_exception = lambda cls, error, trace: messagebox.showerror(
                 "网站管理器", str(error), parent=app.root)
             root.deiconify()
             root.lift()
             root.mainloop()
+    except AlreadyRunning as running:
+        try:
+            if running.pid is None and project.root != ROOT:
+                raise RuntimeError(str(running))
+            count = restore_running(running.pid, secondary=args.restore_secondary)
+            if args.restore_secondary:
+                print(f"已找回管理器和 {count} 个弹窗。")
+            return 0
+        except (OSError, RuntimeError) as error:
+            if args.restore_secondary:
+                print(str(error))
+            else:
+                messagebox.showwarning("网站管理器已打开", str(error))
+            return 1
     except (OSError, ValueError, KeyError, tk.TclError) as error:
+        if args.restore_secondary:
+            print(str(error))
+            return 1
         messagebox.showerror("网站管理器无法打开", str(error), parent=root)
-        root.destroy()
+        if root is not None:
+            root.destroy()
         return 1
     return 0
 
