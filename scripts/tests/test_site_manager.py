@@ -30,6 +30,7 @@ class ManagerEdits(unittest.TestCase):
         self.copy_from_site("mkdocs.yml", "docs/course/index.md", "docs/course/year1/index.md",
                             "docs/course/year2/index.md")
         original = dict((path, labels) for labels, path in self.project.pages())
+        overview = (self.root / "docs/course/index.md").read_text(encoding="utf-8")
         page = self.project.new_course("低功耗设计", "大二", "个性修读课程 / 本专业进阶模块", "这一门课。")
         child, parent = self.project.new_course_page(page, "期末: 复习笔记", "正文")
         self.assertEqual(parent, "低功耗设计")
@@ -44,6 +45,10 @@ class ManagerEdits(unittest.TestCase):
         self.assertIn("year3/major-required/", third)
         self.assertIn("2 门课程", (self.root / "docs/course/year3/index.md").read_text(encoding="utf-8"))
         self.assertIn("personal/course/index.md", (self.root / "docs/course/year2/index.md").read_text(encoding="utf-8"))
+        self.assertEqual((self.root / "docs/course/index.md").read_text(encoding="utf-8"), overview)
+        self.project.new_course("新选修", "大二", "新的分类", "正文")
+        summary = (self.root / "docs/course/year2/index.md").read_text(encoding="utf-8")
+        self.assertLess(summary.index("## 新的分类"), summary.index("## 写在最后"))
 
     def test_attachments_stay_with_the_page_and_use_its_public_relative_path(self):
         page = "course/year1/example/notes/review.md"

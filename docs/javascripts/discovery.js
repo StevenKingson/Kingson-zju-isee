@@ -18,16 +18,28 @@
       .filter((item) => item.url !== null && item.title && !seen.has(item.url) && seen.add(item.url))
       .slice(0, limit);
   }
+  const normalize = value => value.normalize("NFKC").toLocaleLowerCase();
+  function termsMatch(text, query) {
+    const normalized = normalize(text);
+    return normalize(query).trim().split(/\s+/).every(term => normalized.includes(term));
+  }
   function filterCourses(courses, filters, saved = new Set()) {
-    const terms = filters.q.normalize("NFKC").toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-    return courses.filter((course) => {
-      const text = [course.title, course.aliases, course.category].join(" ").normalize("NFKC").toLocaleLowerCase();
+    // "电设 2" means the second course, even if the first has an 实验 2.
+    const compact = normalize(filters.q).replace(/\s+/g, "");
+    const isAlias = course => normalize(course.aliases || "").split(/\s+/).includes(compact);
+    const exact = compact && courses.some(isAlias);
+    return courses.filter(course => {
+      const files = course.materials || [];
+      const text = [course.title, course.aliases, course.category, course.group, course.year,
+        ...files.map(file => file.title)].join(" ");
       return (!filters.year || course.year === filters.year)
         && (!filters.category || course.category === filters.category)
         && (filters.type !== "reports" || course.reports)
+        && (filters.type !== "materials" || files.length || course.downloads > 0 || course.inline)
         && (filters.type !== "downloads" || course.downloads > 0)
+        && (!filters.downloads || course.downloads > 0)
         && (filters.type !== "saved" || saved.has(course.url))
-        && terms.every((term) => text.includes(term));
+        && (exact ? isAlias(course) : termsMatch(text, filters.q));
     });
   }
   if (typeof module !== "undefined" && module.exports) module.exports = { safePath, cleanEntries, filterCourses };
@@ -86,19 +98,20 @@
     button.dataset.bookmarkUrl = url;
     button.dataset.bookmarkTitle = title;
     button.dataset.compact = String(compact);
-    button.addEventListener("click", () => changeBookmark(title, url), {signal: pageEvents.signal});
+    button.addEventListener("click", () => changeBookmark(title, url));
     return button;
+  }
+  function updateStar(button, saved) {
+    const selected = saved.has(button.dataset.bookmarkUrl);
+    button.textContent = button.dataset.compact === "true" ? (selected ? "★" : "☆")
+      : (selected ? "★ 已收藏" : "☆ 收藏本页");
+    button.setAttribute("aria-pressed", String(selected));
+    button.setAttribute("aria-label", (selected ? "取消收藏：" : "收藏：") + button.dataset.bookmarkTitle);
+    button.title = selected ? "点击取消收藏" : "保存在当前浏览器";
   }
   function refreshBookmarks() {
     const saved = savedPaths();
-    for (const button of document.querySelectorAll("[data-bookmark-url]")) {
-      const selected = saved.has(button.dataset.bookmarkUrl);
-      button.textContent = button.dataset.compact === "true" ? (selected ? "★" : "☆")
-        : (selected ? "★ 已收藏" : "☆ 收藏本页");
-      button.setAttribute("aria-pressed", String(selected));
-      button.setAttribute("aria-label", `${selected ? "取消收藏" : "收藏"}：${button.dataset.bookmarkTitle}`);
-      button.title = selected ? "点击取消收藏" : "保存在当前浏览器";
-    }
+    for (const button of document.querySelectorAll("[data-bookmark-url]")) updateStar(button, saved);
     document.querySelector("[data-course-explorer]")?.dispatchEvent(new Event("bookmarkschange"));
   }
 
@@ -108,143 +121,265 @@
     if (!heading || !path || path === "desk/" || document.querySelector(".reading-page-actions")) return;
     const history = read(HISTORY, 8).filter((item) => item.url !== path);
     save(HISTORY, [{title: heading.textContent.trim(), url: path, time: Date.now()}, ...history].slice(0, 8));
-    // The overview already has a bookmark control on every course card.
+    // Search results have their own bookmark controls.
     if (path === "course/") return;
     const bar = make("div", "reading-page-actions");
     const status = make("span", "reading-feedback");
     status.setAttribute("role", "status");
-    bar.append(bookmarkButton(heading.textContent.trim(), path), link("我的书签 ↗", "desk/"), status);
+    const course = document.querySelector(".course-heading");
+    if (course) {
+      bar.append(bookmarkButton(heading.textContent.trim(), path, true));
+      course.querySelector(".course-trail").after(bar);
+      course.after(status);
+      refreshBookmarks();
+      return;
+    }
+    const headingRow = heading.closest(".reading-heading");
+    if (headingRow) {
+      bar.append(bookmarkButton(heading.textContent.trim(), path, true));
+      headingRow.append(bar);
+      headingRow.after(status);
+      refreshBookmarks();
+      return;
+    }
+    bar.append(bookmarkButton(heading.textContent.trim(), path), link("我的书签", "desk/"), status);
     // Keep the record cover clear and put its reading tools beside the biography.
     (document.querySelector(".about-story h2") || heading).after(bar);
     refreshBookmarks();
   }
 
+  function setupCourseIndex(index, signal) {
+    if (!index) return;
+    // Only pre-open the year level on the overview. On narrow screens Material
+    // uses these same checkboxes to show one drawer panel at a time.
+    const wide = matchMedia("(min-width: 76.25em)");
+    const list = document.querySelector(".md-nav--primary a.md-nav__link--active")?.closest("ul");
+    function setYears() {
+      if (!list) return;
+      const toggles = wide.matches ? ":scope > .md-nav__item--nested > .md-nav__toggle"
+        : ".md-nav__item--nested > .md-nav__toggle:checked";
+      for (const toggle of list.querySelectorAll(toggles)) {
+        toggle.checked = wide.matches;
+        toggle.parentElement.querySelector(":scope > nav")?.setAttribute("aria-expanded", String(toggle.checked));
+      }
+    }
+    if (wide.matches) setYears();
+    wide.addEventListener("change", setYears, {signal});
+
+    // Material already handles Enter for labels bound to its drawer.
+    const menu = index.querySelector('label[for="__drawer"]');
+    menu.addEventListener("keydown", event => {
+      if (event.key !== " ") return;
+      event.preventDefault();
+      menu.click();
+    });
+
+    const directory = document.querySelector("[data-course-directory]");
+    const links = [...index.querySelectorAll(".index-year")];
+    const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+    function highlightYear() {
+      if (wide.matches) return;
+      const active = sections.findLastIndex(section => section.getBoundingClientRect().top <= 150);
+      links.forEach((link, i) => {
+        if (!directory.hidden && i === Math.max(0, active)) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    for (const event of ["resize", "scroll"]) {
+      global.addEventListener(event, highlightYear, {signal, passive: true});
+    }
+    directory.addEventListener("coursefilter", highlightYear, {signal});
+    highlightYear();
+  }
+
   function setupExplorer(host, data) {
-    host.replaceChildren();
-    const heading = make("div", "discovery-heading");
-    const title = make("h2", "", "课程速查");
-    heading.append(title, make("span", "discovery-count", `${data.courses.length} 个课程入口`));
-    const searchLabel = make("label", "discovery-search", "搜索课程");
+    const {signal} = pageEvents;
+    const directory = document.querySelector("[data-course-directory]");
+    const controls = make("div", "finder-controls");
+    const field = make("label", "finder-query");
     const input = make("input");
     input.type = "search";
-    input.placeholder = "课程名或简称，例如：电工训、数值分析";
+    input.placeholder = "搜课程或资料";
+    input.setAttribute("aria-label", "搜课名、简称或资料");
     input.autocomplete = "off";
-    searchLabel.append(input);
-    const controls = make("div", "discovery-controls");
-    const yearGroup = make("div", "discovery-years");
-    yearGroup.setAttribute("role", "group");
-    yearGroup.setAttribute("aria-label", "筛选学年");
-    const filters = {q: "", year: "", category: "", type: ""};
-    let visible = 12;
-    const categoryLabel = make("label", "discovery-select", "课程类别");
-    const category = make("select");
-    category.setAttribute("aria-label", "课程类别");
-    categoryLabel.append(category);
-    const typeLabel = make("label", "discovery-select", "内容类型");
-    const type = make("select");
-    type.setAttribute("aria-label", "内容类型");
-    for (const [value, text] of [["", "全部内容"], ["reports", "有实验 / 总结报告"], ["downloads", "有下载资料"], ["saved", "已收藏的课程"]]) {
-      const option = make("option", "", text); option.value = value; type.append(option);
-    }
-    typeLabel.append(type);
-    const status = make("p", "discovery-status");
-    status.setAttribute("role", "status");
-    const grid = make("div", "discovery-grid");
-    const more = make("button", "discovery-more", "再看 12 个课程入口 ↓");
+    field.append(input);
+    const types = make("div", "finder-types");
+    types.setAttribute("role", "group");
+    types.setAttribute("aria-label", "按内容筛选");
+    const filters = {q:"", year:"", category:"", type:"", downloads:false};
+    const more = make("button", "finder-more", "筛选");
     more.type = "button";
+    more.setAttribute("aria-controls", "course-options");
+    more.setAttribute("aria-expanded", "false");
+    const optionsRow = make("div", "finder-options");
+    optionsRow.id = "course-options";
+    optionsRow.hidden = true;
+    const downloads = make("input");
+    downloads.type = "checkbox";
+    const downloadLabel = make("label");
+    downloadLabel.append(downloads, "有文件下载");
+    downloads.addEventListener("change", () => { filters.downloads = downloads.checked; render(); });
+    more.addEventListener("click", () => {
+      optionsRow.hidden = !optionsRow.hidden;
+      more.setAttribute("aria-expanded", String(!optionsRow.hidden));
+    });
+    const year = make("select"), category = make("select");
+    year.setAttribute("aria-label", "学年");
+    category.setAttribute("aria-label", "课程类别");
+    function options(select, label, values) {
+      select.replaceChildren(new Option(label, ""));
+      for (const value of new Set(values)) select.add(new Option(value, value));
+    }
+    options(year, "全部学年", data.courses.map(c => c.year));
+    function categories() {
+      const courses = data.courses.filter(c => !filters.year || c.year === filters.year);
+      const names = courses.map(c => c.category);
+      options(category, "全部类别", names);
+      category.value = filters.category = names.includes(filters.category) ? filters.category : "";
+    }
+    const status = make("span", "finder-count");
+    status.setAttribute("role", "status");
+    const reset = make("button", "finder-reset", "清除筛选");
+    reset.type = "button";
+    const results = make("div", "finder-results");
+    const list = make("ul", "finder-list");
     const feedback = make("p", "reading-feedback");
     feedback.setAttribute("role", "status");
+    const info = make("div", "finder-info");
+    info.append(status, reset);
+    results.append(info, list);
+    directory.before(results);
 
     function render() {
-      const matches = filterCourses(data.courses, filters, savedPaths());
-      grid.replaceChildren();
-      status.textContent = `找到 ${matches.length} 个课程入口${matches.length > visible ? ` · 先展示 ${visible} 个` : ""}`;
-      for (const course of matches.slice(0, visible)) {
-        const card = make("article", "discovery-card");
-        const top = make("div", "discovery-card-top");
-        top.append(make("span", "discovery-meta", `${course.year} · ${course.category}`), bookmarkButton(course.title, course.url, true));
-        const name = make("h3"); name.append(link(course.title, course.url));
-        const facts = make("p", "discovery-card-facts", course.summary || "课程心得与学习记录");
-        const links = make("div", "discovery-card-links");
-        links.append(link("课程心得 →", course.url));
-        if (course.reports) links.append(link("报告预览", course.reports));
-        if (course.resources) links.append(link("配套资料", course.resources));
-        if (course.downloads) facts.append(make("span", "discovery-downloads", `${course.downloads} 份可下载文件`));
-        card.append(top, name, facts, links); grid.append(card);
+      feedback.textContent = "";
+      for (const button of types.children) {
+        button.setAttribute("aria-pressed", String(filters.type === button.dataset.filter));
       }
-      if (!matches.length) {
-        const empty = make("div", "discovery-empty");
-        empty.append(make("strong", "", "还没找到这门课"), make("p", "", "试试更短的关键词，或放宽学年、类别和内容筛选。"));
-        const reset = make("button", "discovery-more", "清除筛选"); reset.type = "button";
-        reset.addEventListener("click", () => {
-          Object.assign(filters, {q: "", year: "", category: "", type: ""});
-          input.value = type.value = ""; updateCategories(); updateYears(); render(); input.focus();
-        }, {signal: pageEvents.signal});
-        empty.append(reset); grid.append(empty);
+      const selected = [filters.year, filters.category, filters.downloads].filter(Boolean).length;
+      more.textContent = selected ? "筛选 · " + selected : "筛选";
+      const searching = !!(filters.q.trim() || filters.type || selected);
+      if (directory.hidden !== searching) {
+        directory.hidden = searching;
+        directory.dispatchEvent(new Event("coursefilter"));
       }
-      more.hidden = matches.length <= visible;
-      // Update the new star buttons without recursively rerendering the finder.
+      results.hidden = !searching;
+      list.replaceChildren();
+      if (!searching) return;
       const saved = savedPaths();
-      for (const button of grid.querySelectorAll("[data-bookmark-url]")) {
-        const selected = saved.has(button.dataset.bookmarkUrl);
-        button.textContent = selected ? "★" : "☆";
-        button.setAttribute("aria-pressed", String(selected));
-        button.setAttribute("aria-label", `${selected ? "取消收藏" : "收藏"}：${button.dataset.bookmarkTitle}`);
-        button.title = selected ? "点击取消收藏" : "保存在当前浏览器";
+      const matches = filterCourses(data.courses, filters, saved);
+      status.textContent = matches.length ? matches.length + " 篇笔记" :
+        (filters.type === "saved" && !saved.size ? "还没收藏课程。点课名旁的星号就能收藏。" : "没找到，试试简称或少选一项。");
+      for (const course of matches) {
+        const row = make("li");
+        const note = make("div");
+        note.append(link(course.title, course.url, "finder-name"),
+          make("small", "", [course.year, course.group, course.term, course.summary].filter(Boolean).join(" · ")));
+        const files = course.materials || [];
+        const star = bookmarkButton(course.title, course.url, true);
+        updateStar(star, saved);
+        row.append(note);
+        if (files.length || course.inline) {
+          const label = course.reports ? "实验报告" : "资料";
+          row.append(link(label + " →", course.url + "#materials", "finder-materials"));
+        }
+        row.append(star);
+        // A query for a particular assignment can go directly to that page.
+        if (filters.q.trim()) {
+          const matching = files.filter(file => termsMatch(file.title, filters.q));
+          for (const item of matching) row.append(link(item.title, item.url, "finder-child"));
+        }
+        list.append(row);
       }
     }
-    function updateCategories() {
-      category.replaceChildren();
-      const categories = [...new Set(data.courses.filter((c) => !filters.year || c.year === filters.year).map((c) => c.category))];
-      if (!categories.includes(filters.category)) filters.category = "";
-      for (const text of ["全部类别", ...categories]) {
-        const option = make("option", "", text); option.value = text === "全部类别" ? "" : text; category.append(option);
-      }
-      category.value = filters.category;
+    for (const [value, text] of [["reports", "实验报告"], ["materials", "有资料"], ["saved", "已收藏"]]) {
+      const button = make("button", "", text);
+      button.type = "button";
+      button.dataset.filter = value;
+      button.addEventListener("click", () => {
+        filters.type = filters.type === value ? "" : value;
+        render();
+      });
+      types.append(button);
     }
-    function updateYears() {
-      for (const button of yearGroup.children) button.setAttribute("aria-pressed", String(button.dataset.year === filters.year));
+    function clear() {
+      input.value = year.value = filters.q = filters.year = filters.category = filters.type = "";
+      downloads.checked = filters.downloads = false;
+      categories(); render();
     }
-    const years = [...new Set(data.courses.map((course) => course.year))];
-    for (const [value, text] of [["", "全部学年"], ...years.map((year) => [year, year])]) {
-      const button = make("button", "", text); button.type = "button"; button.dataset.year = value;
-      button.addEventListener("click", () => { filters.year = value; visible = 12; updateCategories(); updateYears(); render(); }, {signal: pageEvents.signal});
-      yearGroup.append(button);
-    }
-    input.addEventListener("input", () => { filters.q = input.value; visible = 12; render(); }, {signal: pageEvents.signal});
-    category.addEventListener("change", () => { filters.category = category.value; visible = 12; render(); }, {signal: pageEvents.signal});
-    type.addEventListener("change", () => { filters.type = type.value; visible = 12; render(); }, {signal: pageEvents.signal});
-    more.addEventListener("click", () => { visible += 12; render(); }, {signal: pageEvents.signal});
+    reset.addEventListener("click", () => { clear(); input.focus(); });
+    document.querySelector(".course-index").addEventListener("click", event => {
+      if (directory.hidden && event.target.closest("a") && !event.ctrlKey && !event.metaKey) clear();
+    });
+    input.addEventListener("input", () => { filters.q = input.value; render(); });
+    category.addEventListener("change", () => { filters.category = category.value; render(); });
+    year.addEventListener("change", () => { filters.year = year.value; categories(); render(); });
     host.addEventListener("bookmarkschange", () => {
-      // Keep focus on the star the reader just clicked unless filtering removes it.
       if (filters.type === "saved") render();
-    }, {signal: pageEvents.signal});
-    controls.append(yearGroup, categoryLabel, typeLabel);
-    host.append(heading, searchLabel, controls, status, grid, more, feedback);
-    updateCategories(); updateYears(); render();
+    }, {signal});
+    function fromOldIndex() {
+      if (location.hash === "#_2" || location.hash === "#_3") {
+        filters.type = location.hash === "#_2" ? "reports" : "materials";
+        render();
+      } else if (directory.hidden && directory.contains(document.getElementById(location.hash.slice(1)))) clear();
+    }
+    controls.append(field, more, types);
+    optionsRow.append(year, category, downloadLabel);
+    host.replaceChildren(controls, optionsRow, feedback);
+    host.hidden = false;
+    categories(); render(); fromOldIndex();
+    global.addEventListener("hashchange", fromOldIndex, {signal});
+  }
+
+  function setupCourseReading(signal) {
+    const notes = [...document.querySelectorAll(".year-note")];
+    if (notes.length) {
+      const toggle = make("button", "year-toggle");
+      toggle.type = "button";
+      const update = () => {
+        toggle.textContent = notes.every(note => note.open) ? "收起全部心得" : "展开全部心得";
+      };
+      toggle.addEventListener("click", () => {
+        const open = !notes.every(note => note.open);
+        for (const note of notes) note.open = open;
+      });
+      for (const note of notes) note.addEventListener("toggle", update);
+      update();
+      const download = document.querySelector('.course-heading ~ p > a[href$="original-source.zip"]');
+      if (download) {
+        download.parentElement.classList.add("year-tools");
+        download.parentElement.prepend(toggle);
+      } else document.querySelector(".course-heading ~ h2")?.before(toggle);
+    }
+    const files = document.querySelector(".course-files");
+    if (!files) return;
+    const openFromLink = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target && (files.contains(target) || target.hasAttribute("data-material-anchor"))) files.open = true;
+    };
+    openFromLink();
+    global.addEventListener("hashchange", openFromLink, {signal});
   }
 
   function renderDesk(host) {
     host.replaceChildren();
-    const privacy = make("p", "desk-privacy", "书签和最近浏览只保存在当前浏览器；无需登录，清除浏览器数据后会丢失。" );
-    host.append(privacy);
-    function section(title, note, entries, kind) {
+    function section(title, entries, kind) {
       const area = make("section", "desk-section");
       const header = make("div", "discovery-heading");
-      header.append(make("h2", "", title), make("span", "discovery-count", `${entries.length} 篇`));
-      area.append(header, make("p", "desk-note", note));
+      header.append(make("h2", "", title), make("span", "discovery-count", `${entries.length} 页`));
+      area.append(header);
       if (!entries.length) {
         const empty = make("div", "discovery-empty");
-        const message = kind === "saved" ? "还没有书签。在文章标题下点击「☆ 收藏本页」，就能把它留在这里。"
-          : "读过的课程笔记和文章会出现在这里。";
-        empty.append(make("p", "", message), link("去课程页逛逛 →", "course/"));
+        const message = kind === "saved" ? "点页面上的 ☆，就能把想再读的那一页收在这里。"
+          : "刚打开过的页面会出现在这里。";
+        empty.append(make("p", "", message));
+        if (kind === "saved") empty.append(link("去看课程笔记 →", "course/"));
         area.append(empty);
       } else {
         const list = make("ul", "desk-list");
         for (const entry of entries) {
           const item = make("li");
           const copy = make("div"); copy.append(link(entry.title, entry.url));
-          copy.append(make("p", "desk-row-meta", `${kind === "saved" ? "收藏于" : "阅读于"} ${new Date(entry.time).toLocaleDateString("zh-CN")}`));
+          if (entry.time) copy.append(make("span", "desk-row-meta", new Date(entry.time).toLocaleDateString("zh-CN")));
           item.append(copy);
           if (kind === "saved") {
             const remove = make("button", "desk-remove", "移除"); remove.type = "button";
@@ -263,8 +398,29 @@
       area.querySelector("h2").tabIndex = -1;
       host.append(area);
     }
-    section("我的收藏", "把常用课程和想回看的内容放在一起。", read(BOOKMARKS), "saved");
-    section("最近浏览", "保留最近打开的 8 个页面，方便继续阅读。", read(HISTORY, 8), "history");
+    section("我的收藏", read(BOOKMARKS), "saved");
+    section("最近浏览", read(HISTORY, 8), "history");
+  }
+
+  function setupFriendInfo(info) {
+    if (!info || !navigator.clipboard?.writeText || info.querySelector("button")) return;
+    const status = make("span", "reading-feedback");
+    status.setAttribute("role", "status");
+    const action = make("button", "friend-copy", "复制本站信息");
+    action.type = "button";
+    action.addEventListener("click", async () => {
+      const text = [...info.querySelectorAll("dt")].map(label => {
+        const value = label.nextElementSibling;
+        return label.textContent + "　" + (value.querySelector("a")?.href || value.textContent.trim());
+      }).join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "已复制";
+      } catch {
+        status.textContent = "浏览器未允许复制，请手动选取文字";
+      }
+    });
+    info.after(action, status);
   }
 
   async function initialize() {
@@ -272,6 +428,8 @@
     pageEvents = new AbortController();
     const signal = pageEvents.signal;
     setupPageActions();
+    setupCourseReading(signal);
+    setupFriendInfo(document.querySelector(".friend-info"));
     const explorer = document.querySelector("[data-course-explorer]");
     const desk = document.querySelector("[data-reading-desk]");
     global.addEventListener("storage", (event) => {
@@ -285,14 +443,15 @@
     }
     // Bookmarks work offline and do not depend on the course catalogue request.
     if (!explorer) return;
+    setupCourseIndex(document.querySelector(".course-index"), signal);
     try {
       const data = await loadCatalogue();
       if (signal.aborted) return;
       if (explorer) setupExplorer(explorer, data);
     } catch {
       if (signal.aborted) return;
-      const host = explorer || desk;
-      host.replaceChildren(make("p", "", "目录暂时没能打开，请刷新重试。课程仍可从学年入口和侧边导航阅读。"), link("浏览大一课程", "course/year1/"), make("span", "", " · "), link("浏览大二课程", "course/year2/"));
+      // The generated, linked directory is usable without the finder.
+      explorer.hidden = true;
     }
   }
   if (global.document$?.subscribe) global.document$.subscribe(initialize);

@@ -537,17 +537,46 @@
     }
   });
 
+  // A narrow screen has no spare margin for the illustration. Readers can
+  // opt in there too. A manual choice survives instant navigation and reloads.
+  let showPet = read("tea-pet-visible", null);
+  const roomForPet = matchMedia("(min-width: 76.25em)");
+  let petEvents;
   function setupCourse() {
+    petEvents?.abort();
     const coursePath = new URL("course/", root).pathname;
-    pet.hidden = !(location.pathname === coursePath.slice(0, -1) || location.pathname.startsWith(coursePath));
+    const inCourse = location.pathname === coursePath.slice(0, -1) || location.pathname.startsWith(coursePath);
+    pet.hidden = !inCourse || !(showPet ?? roomForPet.matches);
     const title = document.querySelector(".md-content__inner h1");
     companion.activate(title?.textContent.trim() || "");
-    if (pet.hidden) return;
-    if (pet.style.left) {
+    if (!inCourse) return;
+    petEvents = new AbortController();
+    const { signal } = petEvents;
+    if (!pet.hidden && pet.style.left) {
       const rect = pet.getBoundingClientRect();
       positionPet(rect.left, rect.top);
     }
-    document.querySelector(".course-pet-settings")?.remove();
+    document.querySelector(".course-buddy")?.remove();
+    const buddy = make("div", "course-buddy");
+    const portrait = make("button", "pet-portrait");
+    portrait.type = "button";
+    const frame = make("span", "pet-face");
+    const face = new Image();
+    face.alt = "";
+    frame.append(face);
+    portrait.append(frame);
+    function updatePortrait() {
+      const [x, y] = window.TeaCompanion.cast[petIndex].eyes;
+      face.src = petImage.src;
+      face.style.transform = `translate(-${x}%, -${y}%)`;
+      portrait.title = (pet.hidden ? "叫出桌宠" : "收起桌宠") + " · " + petNames[petIndex];
+      portrait.setAttribute("aria-label", portrait.title);
+      portrait.setAttribute("aria-controls", "course-pet");
+      portrait.setAttribute("aria-expanded", String(!pet.hidden));
+    }
+    const settings = make("details", "course-companion");
+    const summary = make("summary", "", "桌宠陪读");
+    summary.title = "选择陪读角色、互动或收起桌宠";
     const controls = make("div", "course-pet-settings");
     const label = make("label", "", "陪读角色 ");
     const select = make("select");
@@ -562,17 +591,32 @@
       petIndex = Number(select.value);
       save("tea-pet-character", petIndex);
       updatePet();
+      updatePortrait();
       if (!pet.hidden) companion.tryAction("talk");
     });
     const commands = companion.controls();
     const toggle = make("button", "tea-text-button", "收起桌宠");
     toggle.type = "button";
-    toggle.addEventListener("click", () => {
-      pet.hidden = !pet.hidden;
+    function displayPet() {
+      pet.hidden = !(showPet ?? roomForPet.matches);
+      updatePortrait();
       toggle.textContent = pet.hidden ? "显示桌宠" : "收起桌宠";
       commands.hidden = pet.hidden;
+      if (!pet.hidden && pet.style.left) {
+        const rect = pet.getBoundingClientRect();
+        positionPet(rect.left, rect.top);
+      }
       companion.update();
-    });
+      scheduleBackToTop();
+    }
+    function togglePet() {
+      showPet = pet.hidden;
+      save("tea-pet-visible", showPet);
+      displayPet();
+    }
+    toggle.addEventListener("click", togglePet);
+    portrait.addEventListener("click", togglePet);
+    roomForPet.addEventListener("change", displayPet, {signal});
     const rhythmToggle = make("button", "tea-text-button tea-pet-rhythm-toggle");
     rhythmToggle.type = "button";
     function updateRhythmToggle() {
@@ -589,8 +633,23 @@
     });
     updateRhythmToggle();
     label.append(select);
-    controls.append(label, commands, rhythmToggle, toggle, make("span", "pet-tip", "轻点摸头 · 按住拖动"));
-    title?.after(controls);
+    controls.append(label, toggle, commands, rhythmToggle, make("span", "pet-tip", "轻点摸头 · 按住拖动"));
+    settings.append(summary, controls);
+    settings.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !event.target.closest(".pet-commands")) {
+        settings.open = false;
+        summary.focus();
+      }
+    });
+    document.addEventListener("pointerdown", event => {
+      if (settings.open && !settings.contains(event.target)) settings.open = false;
+    }, {signal, passive: true});
+    settings.addEventListener("focusout", event => {
+      if (event.relatedTarget && !settings.contains(event.relatedTarget)) settings.open = false;
+    });
+    buddy.append(portrait, settings);
+    document.querySelector(".course-heading")?.append(buddy);
+    displayPet();
   }
 
   function setupLocalGuestbook(container) {
@@ -656,7 +715,7 @@
       }
       const directLink = container.querySelector("#guestbook-direct-link");
       if (directLink && config.discussionUrl) directLink.href = config.discussionUrl;
-      notice.textContent = "共享留言由 GitHub Discussions 保存，登录 GitHub 后即可留言。若评论框加载较慢，可点击上方链接直接留言。";
+      notice.textContent = "登录 GitHub 后就能留言和回复。内容会公开保存在 GitHub Discussions。";
       const script = document.createElement("script");
       script.src = "https://giscus.app/client.js";
       script.async = true;
@@ -667,7 +726,7 @@
         strict: "1", "reactions-enabled": "1", "emit-metadata": "0", "input-position": "top",
         theme: theme === "night" ? "dark" : "light", lang: "zh-CN", loading: "lazy"};
       for (const [key, value] of Object.entries(attributes)) script.setAttribute(`data-${key}`, value);
-      script.addEventListener("error", () => { notice.textContent = "暂时无法连接 GitHub 留言服务，请稍后刷新重试。"; });
+      script.addEventListener("error", () => { notice.textContent = "评论框暂时没能加载。可以点上面的链接，在 GitHub 查看和发表公开留言。"; });
       container.querySelector(".giscus").append(script);
     } catch {
       if (container.isConnected) notice.textContent = "留言配置读取失败，请刷新重试。";

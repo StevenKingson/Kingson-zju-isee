@@ -237,12 +237,17 @@ def update_year_contents(source, trail, title, path):
         source = prefix + separator + link + "\n\n" + source[end:].lstrip("\n")
     else:
         sections = [("#" * (i + 2) + " " + name) for i, name in enumerate(trail)]
-        source = source.rstrip() + "\n\n" + "\n\n".join(sections + [link]) + "\n"
+        before, marker, after = source.partition("\n## 写在最后\n")
+        source = before.rstrip() + "\n\n" + "\n\n".join(sections + [link]) + "\n" + marker + after
     return re.sub(r"^(\d+)( 门课程[，。])", lambda m: str(int(m[1]) + 1) + m[2],
                   source, count=1, flags=re.MULTILINE).rstrip() + "\n"
 
 
 def update_course_overview(source, year, folder):
+    # The current layout is generated from the navigation. Older projects still
+    # use a manually maintained overview.
+    if "<!-- course-directory -->" in source:
+        return source
     source = re.sub(r"(\*\*)(\d+)( 门课程心得\*\*)",
                     lambda m: m[1] + str(int(m[2]) + 1) + m[3], source, count=1)
     card = re.compile(r'(<a class="acg-card" href="' + re.escape(folder) + r'/"[^>]*>)(.*?)(</a>)', re.S)
@@ -371,7 +376,7 @@ class SiteProject:
             raise EditError("新课程没有写入导航。")
         year_index = f"docs/course/{year_folder}/index.md"
         year_before = raw(self.root / year_index)
-        year_source = decoded(year_before) or f"# {year}课程\n\n0 门课程。\n"
+        year_source = decoded(year_before) or f"# {year}课程总结\n\n0 门课程。\n"
         overview = "docs/course/index.md"
         overview_before = raw(self.root / overview)
         summary = update_course_overview(decoded(overview_before), year, year_folder)

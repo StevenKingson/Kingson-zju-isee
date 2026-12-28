@@ -1,8 +1,12 @@
-# 大二课程
+# 大二课程总结
 
-24 门课程，沿用原总结中的分类与顺序。
+刚过完上大学以来压力最大的一次期末周。明明只有五门考试，硬是把两周过出了一个月的感觉。
 
-[阅读课程总结合订本](overview.md) · [下载原始 Markdown 及配图](original-source.zip)
+我平时比较摆烂，专业课一多，期末要交的东西也跟着多了。头几天又没规划好，复习效率低，后面几门都赶得很，还熬了几个大夜。奇怪的是，考试周里特别想玩的东西，一考完又没那么有意思了。闲着不知道干什么，干脆把这一年的课捡起来写一写。
+
+[大一那篇](https://www.cc98.org/topic/6231108)也是这个时候写的。本来打算大二寒假写上半年的，结果考完直接回家爽玩。还是有短学期的暑假更适合写总结，连这份文档都是寒假就建好的。学习方法因人而异，希望我的经历能给大家选课和复习时做个参考。
+
+[下载原稿和配图](original-source.zip)
 
 ## 通识必修课程
 
@@ -26,23 +30,24 @@
 
 ## 专业必修课程
 
-- [信息与电子工程导论](major-required/isee-introduction/index.md) · 3 次实验作业、期末课程设计与 Markdown 模板
+- [信息与电子工程导论](major-required/isee-introduction/index.md)
 - [半导体物理](major-required/semiconductor-physics/index.md)
 - [人工智能](major-required/artificial-intelligence/index.md)
 - [认知实践](major-required/cognitive-practice/index.md)
 
 ## 实验课合集
 
-- [大学物理实验](labs/physics-lab/index.md) · 14 份实验报告
-- [电子电路设计实验Ⅰ](labs/circuit-design-1/index.md) · 6 份实验报告
-- [电子电路设计实验Ⅱ](labs/circuit-design-2/index.md) · 2 份实验报告
-- [数字系统设计实验](labs/digital-systems-lab/index.md) · 2 份实验报告
+- [大学物理实验](labs/physics-lab/index.md)
+- [电子电路设计实验Ⅰ](labs/circuit-design-1/index.md)
+- [电子电路设计实验Ⅱ](labs/circuit-design-2/index.md)
+- [数字系统设计实验](labs/digital-systems-lab/index.md)
 
 ## 个性修读课程
 
 ### 本专业进阶模块
 
 - [数值分析方法](personal/numerical-analysis/index.md)
+
 ### 跨专业课程
 
 - [微观经济学（甲）](personal/microeconomics/index.md)
@@ -51,3 +56,9 @@
 ## 体育类课程
 
 - [游泳（中级）、游泳（初级）](sports/swimming/index.md)
+
+## 写在最后
+
+大二明显感觉自己变成老油条了，很多方面都比大一松懈。现在用 AI 几乎什么任务都能完成得很漂亮，我却好像成了个搬运工，很少沉下心来自己想。平时的表现变好了，期末的结果可不会骗人。
+
+是时候好好想想自己以后想做什么、该怎么安排了。和大家共勉。哪里写错了也欢迎指正。

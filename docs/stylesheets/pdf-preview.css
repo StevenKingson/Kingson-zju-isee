@@ -17,6 +17,10 @@
   cursor: pointer;
 }
 .pdf-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.7rem; }
+.pdf-download { margin-left: auto; }
+.md-typeset .report-pdf > summary::before { background-color: var(--tea-accent); }
+.md-typeset .report-pdf > summary::after { color: var(--tea-accent); }
+.md-typeset .report-pdf > summary:hover { text-decoration: underline; text-underline-offset: .18em; }
 .pdf-page-form { display: flex; align-items: center; gap: 0.3rem; margin: 0; }
 .pdf-toolbar input { width: 3.7rem; }
 .pdf-toolbar button, .pdf-toolbar input, .pdf-toolbar select, .pdf-retry {
@@ -38,3 +42,10 @@
 .pdf-status { margin: 0 !important; padding: 0.6rem 0.7rem; color: var(--tea-muted); }
 .pdf-retry { margin: 0 0.7rem 0.7rem; }
 html[data-tea-theme="night"] .pdf-viewport { background: #15131a; }
+@media (max-width: 38rem) {
+  .pdf-toolbar { gap: .38rem; padding: .6rem; }
+  .pdf-toolbar button, .pdf-toolbar input, .pdf-toolbar select { min-height: 2rem; padding-inline: .36rem; }
+  .pdf-toolbar input { font-size: 16px; }
+  .pdf-page-form { order: 1; }
+  .pdf-download { order: 2; }
+}

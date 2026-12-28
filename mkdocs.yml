@@ -37,9 +37,9 @@ nav:
       - 电子工程训练（甲）:
         - 课程心得: course/year1/major/electronics-training/index.md
         - 报告资料: course/year1/major/electronics-training/reports/index.md
-        - 基础实验报告: course/year1/major/electronics-training/reports/basic-training/index.md
-        - 智能插座实验报告: course/year1/major/electronics-training/reports/smart-socket/index.md
-        - 智能小车预习作业: course/year1/major/electronics-training/reports/robot-preview/index.md
+        - 基础实验报告 · 仪器使用与电路板测试: course/year1/major/electronics-training/reports/basic-training/index.md
+        - 智能插座实验报告 · 手机连接测试: course/year1/major/electronics-training/reports/smart-socket/index.md
+        - 智能小车预习作业 · 抓取思路、伪代码和模拟截图: course/year1/major/electronics-training/reports/robot-preview/index.md
         - 课程总结报告: course/year1/major/electronics-training/reports/course-summary/index.md
       - 集成电路导论: course/year1/major/ic-introduction/index.md
     - 思政军体类课程:
@@ -79,7 +79,7 @@ nav:
       - 复变函数与积分变换: course/year2/foundation/complex-analysis/index.md
       - 电子电路基础:
         - 课程心得: course/year2/foundation/electronic-circuits/index.md
-        - 2025 年课程设计: course/year2/foundation/electronic-circuits/resources/course-design/index.md
+        - 2025 年课程设计题目: course/year2/foundation/electronic-circuits/resources/course-design/index.md
       - 概率论与数理统计: course/year2/foundation/probability-statistics/index.md
       - 数字系统设计: course/year2/foundation/digital-systems/index.md
       - 信号与系统:
@@ -87,7 +87,7 @@ nav:
         - 课程资料: course/year2/foundation/signals-systems/resources/index.md
         - 课程设计 · 频谱特性研究: course/year2/foundation/signals-systems/resources/spectrum-study/index.md
         - FFT 蝶形运算实现: course/year2/foundation/signals-systems/resources/fft-butterfly/index.md
-        - 数字语音识别 GUI: course/year2/foundation/signals-systems/resources/digit-recognition/index.md
+        - MATLAB 数字语音识别 GUI: course/year2/foundation/signals-systems/resources/digit-recognition/index.md
     - 专业必修课程:
       - 信息与电子工程导论:
         - 课程心得: course/year2/major-required/isee-introduction/index.md
@@ -180,6 +180,7 @@ extra_css:
   - stylesheets/watchlist.css
   - stylesheets/about.css
   - stylesheets/discovery.css
+  - stylesheets/course.css
   - stylesheets/changelog.css
   - stylesheets/homepage.css
 

@@ -1,13 +1,16 @@
 ---
 hide:
+  - navigation
   - toc
 ---
 
+<div class="reading-heading" markdown="1">
+
 # 留言板
 
-来过茶会，就留下几句话吧。聊聊喜欢的番剧、最近在听的歌，或者简单打个招呼。
+</div>
 
-留言会公开保存在 GitHub Discussions，登录 GitHub 后即可发表和回复。请友善交流；想交换友链，可以前往[友链申请](../friends/index.md)。
+最近在听什么歌、追什么番？欢迎在这里聊聊。想交换链接的话，去[友链](../friends/index.md)找我。
 
 <p class="guestbook-direct"><a id="guestbook-direct-link" href="https://github.com/StevenKingson/Kingson-zju-isee/discussions/1">在 GitHub 打开留言板 ↗</a></p>
 

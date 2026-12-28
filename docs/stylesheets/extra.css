@@ -34,30 +34,22 @@
   background: url("../assets/icons/tea-cup.svg") center / contain no-repeat;
 }
 
-.acg-cards {
+.acg-shelf {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
-  margin: 2rem 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.4rem, 4vw, 2.3rem);
+  margin-block: 1.65rem;
 }
-
-.md-typeset .acg-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.8rem;
-  padding: 1.7rem;
-  border: 1px solid #eadde5;
-  border-radius: 0.5rem;
-  background: #fffafb;
-  color: #64505c;
-  transition: border-color 0.2s, box-shadow 0.2s;
+.md-typeset .acg-shelf a { color: var(--tea-text); }
+.acg-shelf img { display: block; width: 100%; aspect-ratio: 16/9; height: auto; object-fit: cover; border-radius: .55rem; }
+.acg-shelf strong { display: flex; align-items: baseline; justify-content: space-between; margin: .65rem 0 .12rem; font-size: 1rem; }
+.acg-shelf strong::after { content: "→"; color: var(--reading-accent); }
+.acg-shelf a:hover strong { color: var(--reading-accent); }
+.acg-shelf span { display: block; font-size: .74rem; color: var(--reading-muted); }
+@media (max-width: 42rem) {
+  .acg-shelf { grid-template-columns: 1fr; margin-top: 1.1rem; }
+  .acg-shelf strong { margin-top: .4rem; }
 }
-
-.md-typeset .acg-card:hover { border-color: #b65b91; box-shadow: 0 4px 20px #b65b9112; }
-.acg-card strong { font-size: 1.2rem; color: #352a31; }
-.acg-card-label { font-size: 0.55rem; letter-spacing: 0.12em; color: #98617f; }
-.acg-card-arrow { margin-top: auto; padding-top: 1rem; color: #a34c7f; }
 
 .artbook {
   border: 1px solid #e7dfe4;
@@ -77,6 +69,10 @@
   font-size: 0.7rem;
 }
 
+.md-typeset:has(.reading-heading) .artbook { margin: 1.1rem 0 .75rem; border-color: var(--tea-border); }
+.md-typeset:has(.artbook) > p { font-size: .7rem; color: var(--reading-muted); }
+.md-typeset .artbook :is(#album-description, #artbook-status, #artbook-placeholder) { color: var(--reading-muted); }
+.artbook :is(button, input) { min-height: 2rem; }
 #album-description { width: 100%; color: #84717b; font-size: 0.6rem; }
 
 .artbook input {
@@ -138,7 +134,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: clamp(18rem, 66vh, 44rem);
+  height: clamp(16rem, 100dvh - 21rem, 42rem);
   background: #f3f0f2;
   border-block: 1px solid #e7dfe4;
 }
@@ -161,18 +157,28 @@
 #artbook-status { margin: 0; padding: 0 1rem 0.8rem; color: #796773; font-size: 0.65rem; }
 
 @media (max-width: 600px) {
-  .artbook-heading, .artbook-controls { padding: 0.7rem; }
+  .artbook-heading, .artbook-controls { padding: .6rem; gap: .42rem; }
+  .artbook-controls { justify-content: space-between; }
+  .artbook-controls > button { padding-inline: .5rem; }
+  #artbook-jump { justify-content: space-between; }
+  .artbook input { font-size: 16px; }
+  #artbook-original { margin-left: auto; }
   #artbook-jump { margin-left: 0; width: 100%; }
   .artbook-viewport {
     height: auto;
     min-height: 15rem;
     flex-direction: column;
   }
-  .artbook-viewport:not(:fullscreen) #artbook-image { height: 55vh; }
+  .artbook-viewport:not(:fullscreen) #artbook-image { height: clamp(11rem, 45dvh, 26rem); }
   .artbook-viewport:fullscreen #artbook-image { min-height: 0; flex: 1; }
   .artbook-viewport .artbook-fullscreen { position: static; margin: 0.4rem; }
 }
+@media (max-width: 360px) {
+  .album-switch button { flex-direction: column; gap: 0; padding: .24rem; }
+  #artbook-counter { min-width: 3rem; }
+  .artbook-controls > button { padding-inline: .3rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  #artbook-image, .acg-card { transition: none; }
+  #artbook-image { transition: none; }
 }

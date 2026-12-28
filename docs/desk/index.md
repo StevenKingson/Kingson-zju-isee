@@ -1,16 +1,19 @@
 ---
 hide:
+  - navigation
   - toc
 ---
 
+<div class="reading-heading" markdown="1">
+
 # 阅读书签
 
-把想再看的内容留在这里，下次来时接着读。
-
-这里是你的个人阅读角落，保存收藏和最近浏览；网站有什么新变化，请看[更新日志](../changelog/index.md)。
-
-<div class="reading-desk" data-reading-desk>
-<p>正在打开阅读书签…</p>
 </div>
 
-<noscript>启用浏览器的 JavaScript 后，即可使用书签和最近浏览记录；课程内容仍可从导航正常阅读。</noscript>
+书签和最近看过的 8 个页面只保存在这个浏览器里，清除网站数据后就没有了。
+
+<div class="reading-desk" data-reading-desk></div>
+
+<noscript>查看书签需要启用 JavaScript。你也可以直接看<a href="../course/">课程笔记</a>。</noscript>
+
+[看看站里最近更新了什么 →](../changelog/index.md)

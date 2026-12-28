@@ -19,6 +19,8 @@
   }
   function initialize(details) {
     const source = new URL(details.dataset.pdf, location.href).href;
+    const summary = details.querySelector("summary");
+    const caption = summary.textContent.trim();
     const toolbar = element("div", "pdf-toolbar");
     const previous = element("button", "", "← 上一页");
     const next = element("button", "", "下一页 →");
@@ -43,6 +45,13 @@
       zoom.append(option);
     }
     toolbar.append(previous, form, next, zoom);
+    if (!details.querySelector("a[download]")) {
+      const download = element("a", "pdf-download", "下载 PDF");
+      download.href = source;
+      download.download = "";
+      download.setAttribute("aria-label", caption.replace("展开", "下载").replace("预览", "").trim());
+      toolbar.append(download);
+    }
     const viewport = element("div", "pdf-viewport");
     viewport.tabIndex = 0;
     viewport.setAttribute("aria-label", "PDF 页面预览，可滚动查看");
@@ -137,7 +146,7 @@
       } finally { loading = undefined; starting = false; }
     }
     details.addEventListener("toggle", () => {
-      details.querySelector("summary").textContent = details.open ? "收起 PDF 预览" : "展开 PDF 预览";
+      summary.textContent = details.open ? caption.replace("展开", "收起") : caption;
       if (details.open) {
         if (documentPdf) render(); else void load();
       } else { ++sequence; renderTask?.cancel(); }
