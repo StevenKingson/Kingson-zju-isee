@@ -13,12 +13,13 @@ from urllib.parse import unquote
 from PIL import Image, ImageOps, ImageTk
 
 from manager_windows import place_dialog
-from visual_markdown import Block, KINDS, PLAIN, parse, serialize, table_rows, valid_link
+from visual_markdown import BOLD, HREF, ITALIC, STRIKE, Block, KINDS, PLAIN, parse, serialize, table_rows, valid_link
 from visual_table import edit_table
 
 ACCENT, INK, BORDER = "#903f6a", "#342933", "#e4dae1"
 FONT = "Microsoft YaHei UI"
 BULLETS = ("项目列表", "编号列表")
+FORMATS = (("加粗", BOLD, "<Control-b>"), ("斜体", ITALIC, "<Control-i>"), ("删除线", STRIKE, "<Control-Shift-X>"))
 
 
 class RichEditor(ttk.Frame):
@@ -34,20 +35,40 @@ class RichEditor(ttk.Frame):
         self.columnconfigure(0, weight=1)
         bar = ttk.Frame(self, style="Card.TFrame")
         bar.grid(row=0, sticky="ew", pady=(0, 7))
+        bar.columnconfigure(1, weight=1)
+        inline = ttk.Frame(bar, style="Card.TFrame")
+        inline.grid(row=0, column=0, sticky="w")
+        actions = ttk.Frame(bar, style="Card.TFrame")
+        actions.grid(row=0, column=1, sticky="ew")
+
+        def fit_toolbar(event):
+            # Keep the source switch reachable in narrow windows and at high DPI.
+            wrap = event.width < inline.winfo_reqwidth() + actions.winfo_reqwidth()
+            actions.grid_configure(row=int(wrap), column=0 if wrap else 1,
+                                   columnspan=2 if wrap else 1, pady=(4 if wrap else 0, 0))
+
+        bar.bind("<Configure>", fit_toolbar)
         self.kind = tk.StringVar(value="正文")
-        self.menu = ttk.Combobox(bar, textvariable=self.kind, width=9, values=list(KINDS), state="readonly")
+        self.menu = ttk.Combobox(inline, textvariable=self.kind, width=8, values=list(KINDS), state="readonly")
         self.menu.bind("<<ComboboxSelected>>", lambda _: self.change_kind(self.kind.get()))
         self.menu.pack(side="left", padx=(0, 5))
         self.buttons = []
-        for title, fn in [("加粗", lambda: self.mark(0)), ("斜体", lambda: self.mark(1)),
-                          ("链接", self.link), ("列表", lambda: self.change_kind("项目列表", True)),
-                          ("引用", lambda: self.change_kind("引用", True)),
-                          ("表格", self.table),
-                          ("撤销", lambda: self.travel(False)), ("重做", lambda: self.travel(True))]:
-            btn = ttk.Button(bar, text=title, width=0, command=fn, style="Tool.TButton", takefocus=False)
-            btn.pack(side="left", padx=(0, 3))
+
+        def tool(parent, title, fn):
+            btn = ttk.Button(parent, text=title, width=0, padding=(7, 4), command=fn,
+                             style="Tool.TButton", takefocus=False)
+            btn.pack(side="left", padx=(0, 2))
             self.buttons.append(btn)
-        self.toggle = ttk.Button(bar, text="查看源码", command=self.switch, style="Tool.TButton", width=0)
+
+        for title, key, _ in FORMATS:
+            tool(inline, title, lambda k=key: self.mark(k))
+        tool(inline, "链接", self.link)
+        tool(actions, "列表", lambda: self.change_kind("项目列表", True))
+        tool(actions, "引用", lambda: self.change_kind("引用", True))
+        tool(actions, "表格", self.table)
+        tool(actions, "撤销", lambda: self.travel(False))
+        tool(actions, "重做", lambda: self.travel(True))
+        self.toggle = ttk.Button(actions, text="查看源码", command=self.switch, style="Tool.TButton", width=9)
         self.toggle.pack(side="right")
         common = dict(height=6, width=25, wrap="char", bd=0, background="white", foreground=INK,
                       insertbackground=ACCENT, highlightthickness=1, highlightbackground=BORDER,
@@ -66,6 +87,7 @@ class RichEditor(ttk.Frame):
                         lmargin1=7, lmargin2=7, spacing1=6, spacing3=6)
         t.tag_configure("component", foreground="#95567c", font=(FONT, 9, "bold"))
         t.tag_configure("url", foreground="#9a426f", underline=1)
+        t.tag_configure("strike", overstrike=True)
         t.tag_configure("mono", foreground="#79552e", background="#fff6eb")
         t.tag_configure("heading", spacing1=12, spacing3=9, foreground="#372837")
         self.hint = tk.StringVar()
@@ -77,8 +99,9 @@ class RichEditor(ttk.Frame):
         t.tk.call("rename", t._w, self.original)
         t.tk.createcommand(t._w, self._proxy)
         t.bind("<Destroy>", lambda _: t.tk.deletecommand(t._w), add=True)
-        for sequence, fn in [("<Control-b>", lambda: self.mark(0)), ("<Control-i>", lambda: self.mark(1)),
-                             ("<Control-k>", self.link), ("<Control-z>", lambda: self.travel(False)),
+        for _, key, sequence in FORMATS:
+            t.bind(sequence, lambda _, k=key: (self.mark(k), "break")[1])
+        for sequence, fn in [("<Control-k>", self.link), ("<Control-z>", lambda: self.travel(False)),
                              ("<Control-y>", lambda: self.travel(True)), ("<Control-Shift-Z>", lambda: self.travel(True)),
                              ("<<Paste>>", self.paste), ("<Return>", self.enter), ("<KP_Enter>", self.enter),
                              ("<BackSpace>", self.backspace)]:
@@ -115,10 +138,9 @@ class RichEditor(ttk.Frame):
         self.header, self.blocks, self.tail = parse(value)
         if self.source_mode:
             self.set_source(value)
-        else:
-            self.draw()
-            self.rich.yview_moveto(0)
-            self.move(0, 0, see=False)
+        self.draw()
+        self.rich.yview_moveto(0)
+        self.move(0, 0, see=False)
 
     def set_source(self, value):
         self.source.delete("1.0", "end")
@@ -217,7 +239,7 @@ class RichEditor(ttk.Frame):
             return None
 
     def tags(self, block, style):
-        bold, italic, link, code = style
+        bold, italic, link, code, strike = style
         level = block.prefix.count("#")
         size = (11, 19, 16, 14, 13, 12, 11)[level]
         bold = bold or bool(level) or (block.html and "<strong" in block.html[0]) or False
@@ -236,6 +258,8 @@ class RichEditor(ttk.Frame):
             tags.append("quote")
         if link:
             tags.append("url")
+        if strike:
+            tags.append("strike")
         if code:
             tags.append("mono")
         return tuple(tags)
@@ -347,8 +371,8 @@ class RichEditor(ttk.Frame):
         style = (focus.styles[a[1]] if a != b and a[1] < len(focus.styles) else
                  self.typing or self.style_at(row, col))
         self.kind.set(block.kind)
-        for i in range(2):
-            self.buttons[i].configure(style="Pressed.Tool.TButton" if style[i] else "Tool.TButton")
+        for button, (_, key, _) in zip(self.buttons, FORMATS):
+            button.configure(style="Pressed.Tool.TButton" if style[key] else "Tool.TButton")
         self.buttons[-2].configure(state="normal" if self.undo else "disabled")
         self.buttons[-1].configure(state="normal" if self.redo else "disabled")
         if block.locked == "表格" and table_rows(block.raw):
@@ -357,8 +381,8 @@ class RichEditor(ttk.Frame):
             self.hint.set(f"{block.locked}已保护  ·  回车在下方另起一段，点「查看源码」可修改此区块。")
         elif block.html:
             self.hint.set("网页组件  ·  可直接修改文字，原有布局会保留。")
-        elif style[2]:
-            self.hint.set("链接  ·  " + style[2][:66] + "    双击可修改")
+        elif style[HREF]:
+            self.hint.set("链接  ·  " + style[HREF][:66] + "    双击可修改")
         else:
             self.hint.set("可视化编辑   ·   选中文字设置格式，回车另起一段。灰色区块保留原稿。")
 
@@ -368,7 +392,7 @@ class RichEditor(ttk.Frame):
             self.hint.set("选区包含保护的网页组件，请单独编辑正文，或点「查看源码」。")
         return not blocked
 
-    def replace(self, start, end, value, style=None):
+    def replace(self, start, end, value, inline_styles=None):
         r, a = start
         s, b = end
         if start > end or (start == end and not value):
@@ -380,16 +404,17 @@ class RichEditor(ttk.Frame):
             self.hint.set("网页组件内请逐行修改文字。")
             return
         parts = value.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-        merge = len(value) == 1 and start == end and len(parts) == 1 and style is None
+        merge = len(value) == 1 and start == end and len(parts) == 1 and inline_styles is None
         self.record(merge)
-        active = style or self.typing or self.style_at(r, a)
+        if inline_styles is None:
+            inline_styles = (self.typing or self.style_at(r, a),) * len(parts[0])
         new = []
         for i, piece in enumerate(parts):
             block = left if i == 0 else Block("", prefix=new[-1].next_prefix())
             if i and block.kind in BULLETS:
                 block = block.edit(gap="\n")
             text = (left.text[:a] if not i else "") + piece
-            styles = (left.styles[:a] if not i else ()) + (active if not i else PLAIN,) * len(piece)
+            styles = left.styles[:a] + inline_styles if not i else (PLAIN,) * len(piece)
             col = len(text)
             if i == len(parts) - 1:
                 text += right.text[b:]
@@ -490,7 +515,7 @@ class RichEditor(ttk.Frame):
             self.move(row, 0)
             self.table()
             return "break"
-        if col < len(block.styles) and block.styles[col][2]:
+        if col < len(block.styles) and block.styles[col][HREF]:
             self.rich.tag_remove("sel", "1.0", "end")
             self.move(row, col)
             self.link()
@@ -523,11 +548,11 @@ class RichEditor(ttk.Frame):
             return
         block = self.blocks[r]
         fmt = block.styles[min(a, len(block.styles)-1)] if block.styles else PLAIN
-        href = fmt[2]
+        href = fmt[HREF]
         if a == b and href:
-            while a > 0 and block.styles[a-1][2] == href:
+            while a > 0 and block.styles[a-1][HREF] == href:
                 a -= 1
-            while b < len(block.text) and block.styles[b][2] == href:
+            while b < len(block.text) and block.styles[b][HREF] == href:
                 b += 1
         parent = self.winfo_toplevel()
         dialog = tk.Toplevel(parent)
@@ -552,10 +577,14 @@ class RichEditor(ttk.Frame):
 
         def apply(remove=False):
             path = "" if remove else url.get().strip()
-            if not title.get().strip() or (not remove and not valid_link(path)):
+            label = title.get().strip()
+            if not label or "\n" in label or "\r" in label or (not remove and not valid_link(path)):
                 messagebox.showinfo("链接", "请填写显示文字和网址，例如 https://www.cc98.org/。", parent=dialog)
                 return
-            self.replace((r, a), (r, b), title.get().strip(), (fmt[0], fmt[1], path, fmt[3]))
+            # Editing just the URL must keep any formatting on portions of the label.
+            original = block.styles[a:b] if label == block.text[a:b] else (fmt,) * len(label)
+            linked = tuple(style[:HREF] + (path,) + style[HREF+1:] for style in original)
+            self.replace((r, a), (r, b), label, linked)
             self.typing = None
             close()
 

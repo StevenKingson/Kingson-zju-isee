@@ -10,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from site_manager_data import SiteProject, decoded
-from visual_markdown import cell_markdown, cell_text, parse, serialize, table_rows, valid_link
+from visual_markdown import STRIKE, cell_markdown, cell_text, encode, inline, parse, serialize, table_rows, valid_link
 
 
 class Markdown(unittest.TestCase):
@@ -32,6 +32,20 @@ class Markdown(unittest.TestCase):
         rows = table_rows("| 科目 | 备注 |\n| --- | --- |\n|" + saved + "| 备注 |")
         self.assertEqual(len(rows[-1]), 2)
         self.assertEqual(cell_text(rows[-1][0]), "第一 | 第二")
+
+    def test_strike_in_markdown_and_literal_tildes(self):
+        source = "原价~~**一杯** *红茶*🍵~~，现价[~~两杯~~](../index.md)"
+        text, styles = inline(source)
+        self.assertEqual(text, "原价一杯 红茶🍵，现价两杯")
+        self.assertEqual("".join(c for c, s in zip(text, styles) if s[STRIKE]), "一杯 红茶🍵两杯")
+        self.assertEqual(encode(text, styles), source)
+        self.assertEqual(cell_markdown(" ~~旧~~ ", "新"), " ~~新~~ ")
+        for literal in (r"\~\~文字\~\~", "H~2~O", "~~未闭合", "~~ 空格~~", "~~空格 ~~", "`~~代码~~`"):
+            with self.subTest(literal=literal):
+                display, marks = inline(literal)
+                self.assertFalse(any(style[STRIKE] for style in marks))
+                self.assertEqual(encode(display, marks), literal)
+        self.assertEqual(parse("~~~md\n~~原样~~\n~~~")[1][0].locked, "代码")
 
     def test_components(self):
         body = '---\nhide:\n  - navigation\n---\n\n# 页面\n\n$$\na_1=b^2\n$$\n\n<details class="report-pdf">\n<summary>预览</summary>\n</details>\n\n' + chr(96)*3 + "py\nprint(1)\n" + chr(96)*3 + "\n"
@@ -62,6 +76,51 @@ class Visual(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.root.destroy()
+
+    def test_strike_button_selection_typing_and_source(self):
+        e, t = self.editor, self.t
+        strike = next(b for b in e.buttons if b.cget("text") == "删除线")
+        self.assertTrue(t.bind("<Control-Shift-X>"))
+        e.load("甲🍵**乙**\n\n丙丁")
+        t.tag_add("sel", e.index(0, 1), e.index(1, 1))
+        strike.invoke()
+        marked = "甲~~🍵**乙**~~\n\n~~丙~~丁"
+        self.assertEqual(e.value(), marked)
+        self.assertIn("strike", t.tag_names("2.0"))
+        self.assertTrue(t.tk.getboolean(t.tag_cget("strike", "overstrike")))
+        self.assertEqual(strike.cget("style"), "Pressed.Tool.TButton")
+        strike.invoke()
+        self.assertEqual(e.value(), "甲🍵**乙**\n\n丙丁")
+        e.travel(False)
+        self.assertEqual(e.value(), marked)
+        e.travel(True)
+        self.assertNotIn("strike", t.tag_names("2.0"))
+        e.load("")
+        strike.invoke()
+        t.insert("insert", "第一版")
+        strike.invoke()
+        t.insert("insert", "第二版")
+        e.switch()
+        self.assertEqual(e.value(), "~~第一版~~第二版")
+        self.assertTrue(strike.instate(["disabled"]))
+        e.load("新页面~~旧文字~~")
+        e.switch()
+        self.assertEqual(t.get("1.0", "end-1c"), "新页面旧文字")
+        self.assertIn("strike", t.tag_names("1.3"))
+        self.assertNotIn("strike", t.tag_names("1.2"))
+
+    def test_strike_survives_link_edit(self):
+        e, t = self.editor, self.t
+        e.load("[原~~地址~~](old.md)")
+        e.move(0, 1)
+        e.link()
+        window = next(c for c in self.root.winfo_children() if isinstance(c, tk.Toplevel))
+        addr = [c for c in descendants(window) if isinstance(c, ttk.Entry)][-1]
+        addr.delete(0, "end")
+        addr.insert(0, "new.md")
+        next(c for c in descendants(window) if isinstance(c, ttk.Button) and c.cget("text") == "确定").invoke()
+        self.assertEqual(e.value(), "[原~~地址~~](new.md)")
+        self.assertTrue({"strike", "url"}.issubset(t.tag_names("1.2")))
 
     def test_styling_undo_paragraphs_and_unicode(self):
         e, t = self.editor, self.t
@@ -148,10 +207,15 @@ class Visual(unittest.TestCase):
             self.editor.load(decoded(before), file)
             self.editor.move(3, 0)
             self.t.insert("insert", "新增心得。")
+            self.t.tag_add("sel", self.editor.index(3, 0), self.editor.index(3, 4))
+            self.editor.mark(STRIKE)
             p.save_page(file, self.editor.value(), before, [])
             after = decoded(p.page(file))
-            self.assertEqual(after.replace("新增心得。", ""), decoded(before))
+            self.assertEqual(after.replace("~~新增心得~~。", ""), decoded(before))
             self.assertEqual(after.count('class="report-pdf"'), 4)
+            self.editor.load(after, file)
+            self.assertIn("strike", self.t.tag_names(self.editor.index(3, 1)))
+            self.assertEqual(self.editor.value(), after)
 
 
 if __name__ == "__main__":

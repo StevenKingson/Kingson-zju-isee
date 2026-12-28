@@ -13,11 +13,15 @@ from urllib.parse import unquote, urlsplit
 
 KINDS = {"正文": "", "大标题": "# ", "小标题": "## ", "三级标题": "### ", "四级标题": "#### ",
          "五级标题": "##### ", "六级标题": "###### ", "引用": "> ", "项目列表": "- ", "编号列表": "1. "}
-PLAIN = (False, False, "", False)  # bold, italic, link, inline code
+BOLD, ITALIC, HREF, CODE, STRIKE = range(5)
+PLAIN = (False, False, "", False, False)
+MARKERS = {BOLD: "**", ITALIC: "*", STRIKE: "~~"}
 PREFIX = re.compile(r"^([ \t]*(?:[-+*]|\d+\.)[ \t]+|#{1,6}[ \t]+|> ?)")
 LINK = r"\[((?:\\.|[^\[\]]|\[[^\]]*\])+)\]\(((?:\\.|[^()\n]|\([^()\n]*\))+)\)"
+# Keep literal tildes in code spans and leave single ~subscripts~ and fences alone.
+DELETION = r"(?<![\\~])~~(?![~\s])((?:\x60[^\x60]+\x60|\\.|[^\\\x60~]|~(?!~))+?)(?<!\s)~~(?!~)"
 INLINE = re.compile(r"\\([\\\x60*_[\]])|\x60([^\x60]+)\x60|" + LINK +
-                    r"|\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|(?<!\w)__(.+?)__(?!\w)|\*([^*\s](?:[^*]*?[^*\s])?)\*")
+                    r"|\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|(?<!\w)__(.+?)__(?!\w)|\*([^*\s](?:[^*]*?[^*\s])?)\*|" + DELETION)
 HTML_TEXT = re.compile(r'(^\s*<(h[1-6]|p|a|button|span|strong|label)\b[^>]*>)((?:[^<>]|<br>)+?)(\s*(?:<span\b.*?</span>)?</\2>\s*)$')
 IMAGE = re.compile(r"^!\[(.*?)\]\((.+?)\)\s*$")
 HTML_IMAGE = re.compile(r'<img\b[^>]*?\bsrc=["\']([^"\']+)["\']', re.I)
@@ -31,15 +35,16 @@ def inline(value, style=PLAIN):
         gap = value[pos:match.start()]
         text += gap
         styles.extend([style] * len(gap))
-        literal, code, title, href, both, bold, under, italic = match.groups()
-        b, i, link, mono = style
+        literal, code, title, href, both, bold, under, italic, deleted = match.groups()
+        b, i, link, mono, strike = style
         if literal or code:
             content = literal or code
             text += content
-            styles.extend([(b, i, link, bool(code))] * len(content))
+            styles.extend([(b, i, link, bool(code), strike)] * len(content))
         else:
-            display, marks = inline(title or both or bold or under or italic,
-                                    (b or bool(both or bold or under), i or bool(both or italic), href or link, mono))
+            nested = (b or bool(both or bold or under), i or bool(both or italic),
+                      href or link, mono, strike or bool(deleted))
+            display, marks = inline(title or both or bold or under or italic or deleted, nested)
             text += display
             styles.extend(marks)
         pos = match.end()
@@ -48,7 +53,7 @@ def inline(value, style=PLAIN):
     return text, tuple(styles)
 
 
-def encode(text, styles, order=(2, 0, 1, 3)):
+def encode(text, styles, order=(HREF, STRIKE, BOLD, ITALIC, CODE)):
     """Nest links around styled text, never put a marker around whitespace."""
     if not order:
         return text
@@ -57,16 +62,16 @@ def encode(text, styles, order=(2, 0, 1, 3)):
     for flag, group in groupby(styles, lambda s: s[key]):
         end = start + sum(1 for _ in group)
         piece = text[start:end]
-        if flag and key == 3:
+        if flag and key == CODE:
             ticks = chr(96)
             piece = (ticks * 2 + " " + piece + " " + ticks * 2) if ticks in piece else ticks + piece + ticks
         else:
             piece = encode(piece, styles[start:end], rest)
             if flag and piece.strip():
-                if key == 2:
+                if key == HREF:
                     piece = "[" + piece + "](" + flag + ")"
                 else:
-                    mark = "**" if key == 0 else "*"
+                    mark = MARKERS[key]
                     piece = piece[:len(piece) - len(piece.lstrip())] + mark + piece.strip() + mark + piece[len(piece.rstrip()):]
         result.append(piece)
         start = end
