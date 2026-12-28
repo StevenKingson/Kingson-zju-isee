@@ -71,3 +71,21 @@
 | `assets/anime/junji-ito.jpg` | [伊藤润二作品系列](https://ji-anime.com/) | https://ji-anime.com/wordpress/wp-content/themes/ij-maniac/assets/images/main-visual.jpg |
 | `assets/anime/konosuba.jpg` | [为美好的世界献上祝福系列](https://konosuba.com/3rd/) | https://konosuba.com/3rd/assets/img/index/mv5.jpg |
 | `assets/anime/panty-stocking.jpg` | [吊带袜天使系列](https://newpsg.com/) | https://newpsg.com/assets/img/top/visual2.jpg |
+
+## 2026-12-28 · 2027 年 1 月新番
+
+这 11 张视觉图和作品官网链接均取自長門有C 的 [2027 年 1 月新番表](https://yuc.wiki/202701/)。图片通过 HTTPS 保存到站内，保留下载的 JPEG 原文件。
+
+| 本机文件（相对于 docs） | 作品官网 | 番表图片地址 |
+| --- | --- | --- |
+| `assets/anime/mygo-ave-mujica.jpg` | [BanG Dream! MyGO!!!!! // Ave Mujica](https://anime.bang-dream.com/mygo-avemujica/) | https://i0.hdslb.com/bfs/new_dyn/ecae408664b37f83f949bd5a9c461a58512995925.jpg |
+| `assets/anime/the-one-piece.jpg` | [海贼王 重制版 THE ONE PIECE](https://the-one-piece.net/) | https://i0.hdslb.com/bfs/new_dyn/f2a71d06d7f6cae1c558c0b8b888444d512995925.jpg |
+| `assets/anime/marriage-toxin-2.jpg` | [婚姻剧毒 第二季](https://www.marriagetoxin-anime.com/index.html) | https://i0.hdslb.com/bfs/new_dyn/3009c368f1a9eae3d35fe7e8e5d98695512995925.jpg |
+| `assets/anime/one-punch-man-3-part-2.jpg` | [一拳超人 第三季 Part 2](https://onepunchman-anime.net/) | https://i0.hdslb.com/bfs/new_dyn/78f976322637a341504f2c3c7fda914f512995925.jpg |
+| `assets/anime/villainess-part-2.jpg` | [恶女不才，请多关照～雏宫蝶鼠换身传～ Part 2](https://futsutsuka.net/) | https://i0.hdslb.com/bfs/new_dyn/d221d0cfdd53068b09b4950ddfea77cb512995925.jpg |
+| `assets/anime/spirit-circle.jpg` | [魂环](https://www.spiritcircle.jp/) | https://i0.hdslb.com/bfs/new_dyn/dbaf40fd9d50777c08a1c5c8ec66198b512995925.jpg |
+| `assets/anime/bless.jpg` | [祝福 BLESS](https://bless-anime.com/) | https://i0.hdslb.com/bfs/new_dyn/3de9dbd28c623f342d469995fd7d702c512995925.jpg |
+| `assets/anime/chihara-san.jpg` | [你是地雷吗？地原同学](https://chiharasan-anime.com/) | https://i0.hdslb.com/bfs/new_dyn/47feacdde7a694100a0a3759d100452c512995925.jpg |
+| `assets/anime/hirayasumi.jpg` | [平屋小品](https://hirayasumi-anime.jp/) | https://i0.hdslb.com/bfs/new_dyn/d97e02fbc35ec9e37adb0b5dd3848936512995925.jpg |
+| `assets/anime/pen-and-handcuffs.jpg` | [笔、手铐和事实婚](https://pentowappa-anime.com/) | https://i0.hdslb.com/bfs/new_dyn/0a78d39048ef3ddc6b58f6956580f363512995925.jpg |
+| `assets/anime/sss-revival-hunter.jpg` | [SSS级重生猎人](https://sss-revival.com/) | https://i0.hdslb.com/bfs/new_dyn/918e8cb86e2112dc213b6f16e979ea62512995925.jpg |

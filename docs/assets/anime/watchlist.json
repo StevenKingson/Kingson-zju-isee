@@ -1,6 +1,143 @@
 {
   "watching": [
     {
+      "season": "2027年1月新番",
+      "anime": [
+        {
+          "id": "mygo-ave-mujica",
+          "title": "BanG Dream! MyGO!!!!! // Ave Mujica",
+          "cover": "assets/anime/mygo-ave-mujica.jpg",
+          "status": "正在追",
+          "completed": false,
+          "review": "",
+          "score": null,
+          "source": "https://anime.bang-dream.com/mygo-avemujica/",
+          "sourceName": "BanG Dream! MyGO!!!!! // Ave Mujica 动画官网",
+          "coverSource": "https://i0.hdslb.com/bfs/new_dyn/ecae408664b37f83f949bd5a9c461a58512995925.jpg"
+        },
+        {
+          "id": "the-one-piece",
+          "title": "海贼王 重制版 THE ONE PIECE",
+          "cover": "assets/anime/the-one-piece.jpg",
+          "status": "正在追",
+          "completed": false,
+          "review": "",
+          "score": null,
+          "source": "https://the-one-piece.net/",
+          "sourceName": "海贼王 重制版 THE ONE PIECE 动画官网",
+          "coverSource": "https://i0.hdslb.com/bfs/new_dyn/f2a71d06d7f6cae1c558c0b8b888444d512995925.jpg"
+        },
+        {
+          "id": "marriage-toxin-2",
+          "title": "婚姻剧毒 第二季",
+          "cover": "assets/anime/marriage-toxin-2.jpg",
+          "status": "正在追",
+          "completed": false,
+          "review": "",
+          "score": null,
+          "source": "https://www.marriagetoxin-anime.com/index.html",
+          "sourceName": "婚姻剧毒 第二季 动画官网",
+          "coverSource": "https://i0.hdslb.com/bfs/new_dyn/3009c368f1a9eae3d35fe7e8e5d98695512995925.jpg"
+        },
+        {
+          "id": "one-punch-man-3-part-2",
+          "title": "一拳超人 第三季 Part 2",
+          "cover": "assets/anime/one-punch-man-3-part-2.jpg",
+          "status": "正在追",
+          "completed": false,
+          "review": "",
+          "score": null,
+          "source": "https://onepunchman-anime.net/",
+          "sourceName": "一拳超人 第三季 Part 2 动画官网",
+          "coverSource": "https://i0.hdslb.com/bfs/new_dyn/78f976322637a341504f2c3c7fda914f512995925.jpg"
+        },
+        {
+          "id": "villainess-part-2",
+          "title": "恶女不才，请多关照～雏宫蝶鼠换身传～ Part 2",
+          "cover": "assets/anime/villainess-part-2.jpg",
+          "status": "正在追",
+          "completed": false,
+          "review": "",
+          "score": null,
+          "source": "https://futsutsuka.net/",
+          "sourceName": "恶女不才，请多关照～雏宫蝶鼠换身传～ Part 2 动画官网",
+          "coverSource": "https://i0.hdslb.com/bfs/new_dyn/d221d0cfdd53068b09b4950ddfea77cb512995925.jpg"
+        },
+        {
+          "id": "spirit-circle",
+          "title": "魂环",
+          "cover": "assets/anime/spirit-circle.jpg",
+          "status": "正在追",
+          "completed": false,
+          "review": "",
+          "score": null,
+          "source": "https://www.spiritcircle.jp/",
+          "sourceName": "魂环 动画官网",
+          "coverSource": "https://i0.hdslb.com/bfs/new_dyn/dbaf40fd9d50777c08a1c5c8ec66198b512995925.jpg"
+        },
+        {
+          "id": "bless",
+          "title": "祝福 BLESS",
+          "cover": "assets/anime/bless.jpg",
+          "status": "正在追",
+          "completed": false,
+          "review": "",
+          "score": null,
+          "source": "https://bless-anime.com/",
+          "sourceName": "祝福 BLESS 动画官网",
+          "coverSource": "https://i0.hdslb.com/bfs/new_dyn/3de9dbd28c623f342d469995fd7d702c512995925.jpg"
+        },
+        {
+          "id": "chihara-san",
+          "title": "你是地雷吗？地原同学",
+          "cover": "assets/anime/chihara-san.jpg",
+          "status": "正在追",
+          "completed": false,
+          "review": "",
+          "score": null,
+          "source": "https://chiharasan-anime.com/",
+          "sourceName": "你是地雷吗？地原同学 动画官网",
+          "coverSource": "https://i0.hdslb.com/bfs/new_dyn/47feacdde7a694100a0a3759d100452c512995925.jpg"
+        },
+        {
+          "id": "hirayasumi",
+          "title": "平屋小品",
+          "cover": "assets/anime/hirayasumi.jpg",
+          "status": "正在追",
+          "completed": false,
+          "review": "",
+          "score": null,
+          "source": "https://hirayasumi-anime.jp/",
+          "sourceName": "平屋小品 动画官网",
+          "coverSource": "https://i0.hdslb.com/bfs/new_dyn/d97e02fbc35ec9e37adb0b5dd3848936512995925.jpg"
+        },
+        {
+          "id": "pen-and-handcuffs",
+          "title": "笔、手铐和事实婚",
+          "cover": "assets/anime/pen-and-handcuffs.jpg",
+          "status": "正在追",
+          "completed": false,
+          "review": "",
+          "score": null,
+          "source": "https://pentowappa-anime.com/",
+          "sourceName": "笔、手铐和事实婚 动画官网",
+          "coverSource": "https://i0.hdslb.com/bfs/new_dyn/0a78d39048ef3ddc6b58f6956580f363512995925.jpg"
+        },
+        {
+          "id": "sss-revival-hunter",
+          "title": "SSS级重生猎人",
+          "cover": "assets/anime/sss-revival-hunter.jpg",
+          "status": "正在追",
+          "completed": false,
+          "review": "",
+          "score": null,
+          "source": "https://sss-revival.com/",
+          "sourceName": "SSS级重生猎人 动画官网",
+          "coverSource": "https://i0.hdslb.com/bfs/new_dyn/918e8cb86e2112dc213b6f16e979ea62512995925.jpg"
+        }
+      ]
+    },
+    {
       "season": "2026年10月新番",
       "anime": [
         {

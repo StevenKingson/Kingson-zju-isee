@@ -66,17 +66,22 @@ class ManagerEdits(unittest.TestCase):
     def test_anime_keeps_existing_fields_and_records_new_cover_credits(self):
         self.copy_from_site(WATCHLIST, ART_SOURCES)
         picture = ROOT / "docs/assets/anime/jojo-sbr.jpg"
-        values = dict(title="测试番剧", shelf="正在追", season="2027年1月新番",
+        watching = self.project.watchlist()["watching"]
+        existing = {group["season"] for group in watching}
+        candidates = (f"{year}年1月新番" for year in range(2099, 1999, -1))
+        season = next(name for name in candidates if name not in existing)
+        values = dict(title="测试番剧", shelf="正在追", season=season,
                       status="未看完", score="", source="https://example.org/show",
                       original="https://example.org/cover.jpg", review="  保留格式\n")
         created = self.project.save_anime(None, values, picture)
+        self.assertIn({"season": season, "anime": [created[2]]}, self.project.watchlist()["watching"])
         values.update(shelf="疯狂推", status="已看完", score="8.5")
         edited = self.project.save_anime(created[2]["id"], values, None, created)
         self.assertEqual(edited[2]["score"], 8.5)
         self.assertEqual(edited[2]["review"], "  保留格式\n")
         self.assertTrue((self.root / "docs" / edited[2]["cover"]).is_file())
         self.assertIn("https://example.org/cover.jpg", (self.root / ART_SOURCES).read_text(encoding="utf-8"))
-        self.assertFalse(any(group["season"] == "2027年1月新番" for group in self.project.watchlist()["watching"]))
+        self.assertEqual(self.project.watchlist()["watching"], watching)
         with self.assertRaisesRegex(EditError, "其他窗口"):
             self.project.save_anime(created[2]["id"], values, None, created)
 
