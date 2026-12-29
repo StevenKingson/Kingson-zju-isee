@@ -169,6 +169,7 @@ nav:
 
 hooks:
   - hooks/discovery.py
+  - hooks/music.py
   - hooks/external_links.py
   - hooks/diary_reviews.py
 
@@ -183,6 +184,7 @@ extra_css:
   - stylesheets/course.css
   - stylesheets/changelog.css
   - stylesheets/homepage.css
+  - stylesheets/music.css
 
 extra_javascript:
   - javascripts/site-links.js
@@ -192,6 +194,8 @@ extra_javascript:
   - javascripts/site.js
   - javascripts/music-rhythm.js
   - javascripts/music-shuffle.js
+  - javascripts/music-queue.js
+  - javascripts/music-panel.js
   - javascripts/companion.js
   - javascripts/widgets.js
   - javascripts/pdf-preview.js

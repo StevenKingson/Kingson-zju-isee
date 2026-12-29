@@ -4,11 +4,11 @@
   window.teaWidgets = true;
   const root = new URL("../", document.currentScript.src);
   const url = (path) => new URL(path, root).href;
-  const read = (key, fallback, storage = localStorage) => {
-    try { return JSON.parse(storage.getItem(key)) ?? fallback; } catch { return fallback; }
+  const read = (key, fallback, storage = "localStorage") => {
+    try { return JSON.parse(window[storage].getItem(key)) ?? fallback; } catch { return fallback; }
   };
-  const save = (key, value, storage = localStorage) => {
-    try { storage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+  const save = (key, value, storage = "localStorage") => {
+    try { window[storage].setItem(key, JSON.stringify(value)); return true; } catch { return false; }
   };
   const make = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -41,52 +41,28 @@
   playIcon.append(avatar, playBadge);
   const playLabel = make("span", "tea-control-label", "播放 BGM");
   playButton.append(playIcon, playLabel);
-  const listButton = make("button", "tea-list-button", "☷");
+  const listButton = make("button", "tea-list-button");
+  listButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h17M3 11h9M3 17h6M17 16V9l4 1m-4 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>';
   listButton.type = "button";
+  listButton.title = "打开点歌台";
+  listButton.setAttribute("aria-haspopup", "dialog");
   listButton.setAttribute("aria-label", "打开歌曲目录");
   listButton.setAttribute("aria-expanded", "false");
   listButton.setAttribute("aria-controls", "tea-music-panel");
   tools.append(themeButton, playButton, listButton);
 
-  const panel = make("section", "tea-music-panel");
-  panel.id = "tea-music-panel";
-  panel.hidden = true;
-  panel.setAttribute("aria-label", "歌曲目录");
-  const heading = make("div", "music-panel-heading");
-  const close = make("button", "tea-text-button", "关闭 ×");
-  close.type = "button";
-  close.setAttribute("aria-label", "关闭歌曲目录");
-  heading.append(make("strong", "", "放课后点歌台"), close);
-  const nowPlaying = make("p", "music-now-playing", "正在读取曲库…");
-  const musicStatus = make("p", "music-status");
-  musicStatus.setAttribute("role", "status");
-  const playlistPicker = make("label", "music-playlist-picker", "选择歌单");
-  const playlistSelect = make("select", "music-playlist-select");
-  playlistSelect.setAttribute("aria-label", "选择歌单");
-  playlistSelect.disabled = true;
-  playlistPicker.append(playlistSelect);
-  const trackList = make("div", "music-track-list");
-  const playerControls = make("div", "music-player-controls");
-  const randomButton = make("button", "tea-text-button", "随机下一首 ↻");
-  randomButton.type = "button";
-  const volumeLabel = make("label", "", "音量");
-  const volume = make("input");
-  volume.type = "range";
-  volume.min = "0";
-  volume.max = "1";
-  volume.step = "0.05";
-  volume.value = String(read("tea-volume", 0.4));
-  volume.setAttribute("aria-label", "背景音乐音量");
-  volumeLabel.append(volume);
-  playerControls.append(randomButton, volumeLabel);
-  panel.append(heading, playlistPicker, nowPlaying, musicStatus, trackList, playerControls,
-    make("p", "music-footnote", "当前歌单每轮随机不重复 · 首次播放请点击 ▶"));
+  const resume = read("tea-bgm-session", null, "sessionStorage");
   const audio = new Audio();
   audio.id = "tea-bgm";
   audio.preload = "metadata";
-  audio.volume = Math.max(0, Math.min(1, Number(volume.value) || 0));
-  document.body.append(panel, audio);
-  let petRhythm;
+  const savedVolume = Number(read("tea-volume", resume?.volume ?? 0.4));
+  audio.volume = Number.isFinite(savedVolume) ? Math.max(0, Math.min(1, savedVolume)) : 0.4;
+  audio.muted = resume?.muted === true;
+  document.body.append(audio);
+  let petRhythm, order;
+  const music = window.TeaMusicPanel({audio, url, make, load: loadTrack, playPause, skip, remember: rememberMusic, seekTo});
+  const panel = music.panel;
+  const musicStatus = music.status;
 
   function applyTheme(value) {
     theme = value;
@@ -115,35 +91,25 @@
   if (window.teaThemeClock) theme = window.teaThemeClock.theme;
   applyTheme(theme);
 
-  let panelOpener = listButton;
-  function openPanel(open, opener = listButton) {
-    panel.hidden = !open;
+  function reflectPanel(open) {
     listButton.setAttribute("aria-expanded", String(open));
     document.querySelectorAll("[data-home-playlist]").forEach(button => button.setAttribute("aria-expanded", String(open)));
-    if (open) panelOpener = opener;
-    if (open) close.focus();
   }
-  function dismissPanel() {
-    openPanel(false);
-    if (panelOpener.isConnected) panelOpener.focus({preventScroll: true});
+  function openPanel(open) {
+    if (open) {
+      music.show();
+      reflectPanel(true);
+    } else if (panel.open) panel.close();
   }
-  listButton.addEventListener("click", () => openPanel(panel.hidden));
-  close.addEventListener("click", dismissPanel);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !panel.hidden) dismissPanel();
+  panel.addEventListener("close", () => {
+    if (panel.open) return;
+    panel.hidden = true;
+    reflectPanel(false);
   });
-  document.addEventListener("click", (event) => {
-    const source = event.target.closest("[data-home-playlist]");
-    if (source) { openPanel(panel.hidden, source); return; }
-    if (!panel.hidden && !panel.contains(event.target) && !tools.contains(event.target)) openPanel(false);
+  listButton.addEventListener("click", () => openPanel(true));
+  document.addEventListener("click", event => {
+    if (event.target.closest("[data-home-playlist]")) openPanel(true);
   });
-
-  let tracks = [];
-  let playlists = [];
-  let activePlaylist = null;
-  let shuffle;
-  let current = -1;
-  const playHistory = [];
   const localPreview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   let previewSeek, previewObjectUrl;
   function releasePreviewTrack() {
@@ -184,31 +150,27 @@
       musicStatus.textContent = "本机读取歌曲失败，请稍后再拖动进度条。";
     }
   }
-  let attempted = new Set();
-  const resume = read("tea-bgm-session", null, sessionStorage);
+  const attempted = new Set();
+  let playRequested = false;
   function rememberMusic() {
-    if (current < 0) return;
-    save("tea-bgm-session", {id: tracks[current].id, playlist: activePlaylist?.id, time: audio.currentTime,
-      playing: !audio.paused, volume: audio.volume}, sessionStorage);
+    if (!order?.current) return;
+    save("tea-bgm-session", {...order.snapshot(), time: previewSeek?.seconds ?? audio.currentTime,
+      playing: !audio.paused, volume: audio.volume, muted: audio.muted}, "sessionStorage");
   }
   function syncPlayer() {
+    playButton.disabled = !order?.current;
     playBadge.textContent = audio.paused ? "▶" : "Ⅱ";
     playLabel.textContent = audio.paused ? "播放 BGM" : "暂停 BGM";
     playButton.setAttribute("aria-label", audio.paused ? "播放背景音乐" : "暂停背景音乐");
     playButton.setAttribute("aria-pressed", String(!audio.paused));
-    playButton.title = `${audio.paused ? "播放" : "暂停"}：${tracks[current]?.title || "背景音乐"}`;
+    playButton.title = (audio.paused ? "播放" : "暂停") + " · " + (order?.current?.title || "背景音乐");
     tools.classList.toggle("is-playing", !audio.paused);
-    for (const [index, button] of [...trackList.children].entries()) {
-      button.classList.toggle("is-current", index === current);
-      button.setAttribute("aria-pressed", String(index === current));
-    }
-    if (current >= 0) {
-      const track = tracks[current];
-      nowPlaying.textContent = `${audio.paused ? "已选" : "正在播放"} · ${activePlaylist?.title || ""} · ${track.title}${track.artist ? " · " + track.artist : ""}`;
-    }
+    music.sync();
     syncPagePlayer();
   }
   async function play() {
+    if (!order?.current) return;
+    playRequested = true;
     try {
       void petRhythm?.prepare();
       await audio.play();
@@ -216,89 +178,70 @@
       attempted.clear();
     } catch (error) {
       if (error.name === "AbortError") return;
-      musicStatus.textContent = error.name === "NotAllowedError"
-        ? "已在当前歌单随机选好歌曲，点击 ▶ 开始播放。"
-        : "这首歌暂时无法播放，请重新点击播放或选择其他歌曲。";
+      if (error.name === "NotAllowedError") playRequested = false;
+      else musicStatus.textContent = "这首歌暂时无法播放，请重试或换一首。";
     }
     syncPlayer();
   }
-  function selectTrack(index, autoplay = true, seek = 0, keepHistory = true) {
-    if (!tracks.length) return;
-    releasePreviewTrack();
-    if (keepHistory && current >= 0 && current !== index) {
-      playHistory.push(current);
-      if (playHistory.length > 100) playHistory.shift();
+  function playPause() {
+    if (!audio.paused) audio.pause();
+    else if (audio.error) loadTrack();
+    else void play();
+  }
+  function skip(direction, ended = false) {
+    if (!order?.current) return;
+    if (ended && order.mode === "one") {
+      audio.currentTime = 0;
+      void play();
+      return;
     }
-    current = index;
-    shuffle.consume(tracks[current].id);
-    save(`tea-shuffle-${activePlaylist.id}`, shuffle.snapshot());
-    audio.src = url(tracks[current].src);
-    const selectedId = tracks[current].id;
+    if (direction < 0) order.previous();
+    else order.next();
+    loadTrack();
+  }
+  function loadTrack(autoplay = true, seek = 0, retry = false) {
+    const track = order.current;
+    if (!track) return;
+    playRequested = autoplay;
+    if (!retry) attempted.clear();
+    releasePreviewTrack();
+    musicStatus.textContent = "";
+    audio.src = url(track.src);
     if (seek > 0) audio.addEventListener("loadedmetadata", () => {
-      if (tracks[current]?.id === selectedId && Number.isFinite(audio.duration)) {
-        void seekTo(seek);
-      }
+      if (track === order.current) void seekTo(seek);
     }, {once: true});
     audio.load();
+    if (navigator.mediaSession && window.MediaMetadata) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title, artist: track.artist || track.collection, album: track.collection,
+          artwork: track.cover ? [{src: url(track.cover), type: "image/webp"}] : []
+        });
+      } catch { /* Device metadata is optional for playback. */ }
+    }
+    music.changed();
     syncPlayer();
     rememberMusic();
     if (autoplay) void play();
   }
-  function randomTrack(autoplay = true) {
-    if (!tracks.length) return;
-    const nextId = shuffle.next(tracks[current]?.id);
-    selectTrack(tracks.findIndex((track) => track.id === nextId), autoplay);
-  }
-  function activatePlaylist(playlist, autoplay = false, restore = null) {
-    audio.pause();
-    activePlaylist = playlist;
-    playHistory.length = 0;
-    tracks = playlist.tracks;
-    shuffle = new window.TeaMusicShuffle(tracks.map((track) => track.id), read(`tea-shuffle-${playlist.id}`, null));
-    current = -1;
-    attempted.clear();
-    musicStatus.textContent = "";
-    playlistSelect.value = playlist.id;
-    save("tea-playlist", playlist.id);
-    trackList.replaceChildren();
-    playButton.disabled = randomButton.disabled = !tracks.length;
-    if (!tracks.length) {
-      releasePreviewTrack();
-      audio.removeAttribute("src");
-      audio.load();
-      nowPlaying.textContent = `${playlist.title} · 还没有歌曲`;
-      syncPlayer();
-      return;
-    }
-    tracks.forEach((track, index) => {
-      const button = make("button", "music-track", `${String(track.number ?? index + 1).padStart(2, "0")}  ${track.title}${track.artist ? " · " + track.artist : ""}`);
-      button.type = "button";
-      button.addEventListener("click", () => { attempted.clear(); selectTrack(index); });
-      trackList.append(button);
-    });
-    const restoredIndex = restore ? tracks.findIndex((track) => track.id === restore.id) : -1;
-    if (restoredIndex >= 0) selectTrack(restoredIndex, restore.playing, restore.time);
-    else randomTrack(autoplay);
-  }
-  playlistSelect.addEventListener("change", () => {
-    const playlist = playlists.find((item) => item.id === playlistSelect.value);
-    if (playlist) activatePlaylist(playlist, !audio.paused);
-  });
-  playButton.disabled = true;
-  randomButton.disabled = true;
+  playButton.addEventListener("click", playPause);
   syncPlayer();
-  playButton.addEventListener("click", () => {
-    if (audio.paused) void play(); else audio.pause();
-  });
-  randomButton.addEventListener("click", () => randomTrack());
+  if ("mediaSession" in navigator) {
+    const actions = {play, pause: () => audio.pause(), nexttrack: () => skip(1),
+      previoustrack: () => skip(-1), seekto: event => seekTo(event.seekTime)};
+    for (const [name, action] of Object.entries(actions)) {
+      try { navigator.mediaSession.setActionHandler(name, action); } catch { /* Optional device action. */ }
+    }
+  }
+
   // The title, room and profile all control the persistent player in the header.
   function syncPagePlayer() {
     const player = document.querySelector(".home-player, .about-hero");
     if (!player) return;
-    const track = tracks[current];
+    const track = order?.current;
     const profile = player.classList.contains("about-hero");
     const label = player.querySelector(".player-title");
-    const artist = profile && track && (track.artist || activePlaylist?.title);
+    const artist = profile && track && (track.artist || track.collection);
     label.textContent = artist ? artist + " · " + track.title : track?.title || "歌曲目录";
     label.title = track ? label.textContent + " · 打开歌曲目录" : "打开歌曲目录";
     player.dataset.playing = String(!audio.paused && (!profile || audio.readyState >= 3));
@@ -336,37 +279,45 @@
     player.dataset.mounted = "true";
     player.querySelector("[data-play]").addEventListener("click", () => playButton.click());
     if (player.classList.contains("about-hero")) return;
-    player.querySelector("[data-next]").addEventListener("click", () => randomTrack());
-    player.querySelector("[data-prev]").addEventListener("click", () => {
-      if (tracks.length) selectTrack(playHistory.pop() ?? (current + tracks.length - 1) % tracks.length, true, 0, false);
-    });
+    player.querySelector("[data-next]").addEventListener("click", () => skip(1));
+    player.querySelector("[data-prev]").addEventListener("click", () => skip(-1));
     player.querySelector(".player-seek").addEventListener("input", event => {
       void seekTo(Number(event.target.value) / 1000 * audio.duration);
       syncProgress(player);
     });
   }
-  for (const name of ["timeupdate", "durationchange", "loadedmetadata", "emptied"]) {
+  for (const name of ["timeupdate", "durationchange", "loadedmetadata", "emptied", "seeking"]) {
     audio.addEventListener(name, () => {
       const player = document.querySelector(".home-player");
       if (player) syncProgress(player);
+      music.progress(previewSeek?.seconds ?? audio.currentTime, audio.duration);
     });
   }
-  volume.addEventListener("input", () => {
-    audio.volume = Number(volume.value);
+  audio.addEventListener("volumechange", () => {
     save("tea-volume", audio.volume);
+    rememberMusic();
   });
   audio.addEventListener("play", () => { syncPlayer(); rememberMusic(); });
-  audio.addEventListener("pause", () => { syncPlayer(); rememberMusic(); });
-  audio.addEventListener("ended", () => randomTrack());
+  audio.addEventListener("pause", () => {
+    if (audio.paused && !audio.error) playRequested = false;
+    syncPlayer();
+    rememberMusic();
+  });
+  audio.addEventListener("ended", () => skip(1, true));
   audio.addEventListener("error", () => {
-    if (!tracks.length || !audio.error) return;
-    attempted.add(current);
-    if (attempted.size < tracks.length) {
-      const next = tracks.findIndex((_, index) => !attempted.has(index));
-      selectTrack(next);
+    if (!order?.current || !audio.error) return;
+    if (!playRequested) {
+      musicStatus.textContent = "未能读取歌曲，点播放重试。";
+      return;
+    }
+    attempted.add(order.current.id);
+    const next = order.source.find(song => !attempted.has(song.id));
+    if (next) {
+      order.select(next, order.fromLikes ? "liked" : "library");
+      loadTrack(true, 0, true);
     } else {
-      musicStatus.textContent = "当前歌单暂时无法播放，请选择另一个歌单或稍后重试。";
-      openPanel(true);
+      musicStatus.textContent = "当前歌单暂时无法播放，请切换歌单或稍后重试。";
+      if (!panel.open) openPanel(true);
     }
   });
   window.addEventListener("pagehide", rememberMusic);
@@ -378,20 +329,14 @@
     if (!response.ok) throw new Error();
     return response.json();
   }).then((data) => {
-    playlists = Array.isArray(data.playlists) && data.playlists.length
+    const playlists = Array.isArray(data.playlists) && data.playlists.length
       ? data.playlists : [{id: "k-on", title: "轻音少女", tracks: data.tracks || []}];
-    playlists.forEach((playlist) => {
-      const option = make("option", "", `${playlist.title} · ${playlist.tracks.length} 首`);
-      option.value = playlist.id;
-      playlistSelect.append(option);
-    });
-    playlistSelect.disabled = false;
-    const savedId = resume?.playlist || read("tea-playlist", "k-on");
-    const playlist = playlists.find((item) => item.id === savedId)
-      || playlists.find((item) => item.tracks.length) || playlists[0];
-    activatePlaylist(playlist, true, resume);
+    order = new window.TeaMusicQueue(playlists, read, save, resume);
+    music.attach(order);
+    if (order.restored) loadTrack(resume.playing, resume.time);
+    else loadTrack();
   }).catch(() => {
-    nowPlaying.textContent = "暂时无法读取歌曲目录";
+    music.unavailable();
     musicStatus.textContent = "请刷新重试，或重新启动预览更新曲库。";
   });
 
@@ -421,7 +366,7 @@
   audio.addEventListener("playing", () => {
     syncPagePlayer();
     pet.classList.add("is-playing");
-    if (followBgm) companion.track(tracks[current]);
+    if (followBgm) companion.track(order?.current);
   });
   for (const event of ["pause", "ended", "waiting", "emptied", "error"]) {
     audio.addEventListener(event, () => {

@@ -58,7 +58,7 @@ hide:
     <span class="player-bands" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
     <button type="button" data-prev data-icon="prev" aria-label="上一首" title="上一首" disabled></button>
     <button type="button" data-play aria-label="播放背景音乐" disabled><span data-icon="play"></span><span data-icon="pause"></span></button>
-    <button type="button" data-next data-icon="next" aria-label="随机下一首" title="随机下一首" disabled></button>
+    <button type="button" data-next data-icon="next" aria-label="下一首" title="下一首" disabled></button>
     <input type="range" min="0" max="1000" value="0" class="player-seek" aria-label="播放进度" disabled>
   </section>
   <div class="home-status" role="status" id="background-status"></div>

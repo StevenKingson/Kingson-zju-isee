@@ -5,6 +5,13 @@ if not exist ".venv\Scripts\python.exe" (
   pause
   exit /b 1
 )
+".venv\Scripts\python.exe" -c "import mutagen, PIL.Image" >nul 2>nul
+if errorlevel 1 (
+  echo Run this command to install the missing audio and image libraries.
+  echo .venv\Scripts\python.exe -m pip install -r requirements.txt
+  pause
+  exit /b 1
+)
 echo Open http://127.0.0.1:8000/ in your browser.
 echo Press Ctrl+C to stop the preview.
 ".venv\Scripts\python.exe" scripts\update-gallery.py

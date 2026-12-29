@@ -1,2 +1,1 @@
 -r ../requirements.txt
-Pillow>=11.3,<14
