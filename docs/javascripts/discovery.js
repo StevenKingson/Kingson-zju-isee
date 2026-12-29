@@ -177,13 +177,17 @@
     const directory = document.querySelector("[data-course-directory]");
     const links = [...index.querySelectorAll(".index-year")];
     const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+    if (!sections.length) return;
+    let current;
     function highlightYear() {
-      if (wide.matches) return;
-      const active = sections.findLastIndex(section => section.getBoundingClientRect().top <= 150);
-      links.forEach((link, i) => {
-        if (!directory.hidden && i === Math.max(0, active)) link.setAttribute("aria-current", "location");
-        else link.removeAttribute("aria-current");
-      });
+      // Use the same landing position as the year anchors, allowing for pixel rounding.
+      const top = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) + 1;
+      const active = sections.findLastIndex(section => section.getBoundingClientRect().top <= top);
+      const next = directory.hidden ? null : links[Math.max(0, active)];
+      if (next === current) return;
+      current?.removeAttribute("aria-current");
+      current = next;
+      current?.setAttribute("aria-current", "location");
     }
     for (const event of ["resize", "scroll"]) {
       global.addEventListener(event, highlightYear, {signal, passive: true});

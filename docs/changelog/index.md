@@ -28,6 +28,10 @@ hide:
 
 <div class="site-changelog" markdown="1">
 
+## 2026-12-29
+
+- **[课程笔记](../course/index.md)**　电脑上也能点「<a href="../course/#year1">大一</a>」或「<a href="../course/#year2">大二</a>」跳到对应课表。往下翻时，学年导航留在顶栏下方，「桌宠陪读」不再遮住主题和音乐按钮。
+
 ## 2026-12-28
 
 - **追番日记**　<a href="../acg/diary/#anime-watching-season-2027-1">2027 年 1 月新番</a>收录了《BanG Dream! MyGO!!!!! // Ave Mujica》《魂环》《海贼王》重制版等 11 部作品。《婚姻剧毒》第二季和《恶女不才，请多关照》后半篇各有独立条目，前作的评分和短评仍在原季度。
