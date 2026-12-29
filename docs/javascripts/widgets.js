@@ -95,9 +95,9 @@
     listButton.setAttribute("aria-expanded", String(open));
     document.querySelectorAll("[data-home-playlist]").forEach(button => button.setAttribute("aria-expanded", String(open)));
   }
-  function openPanel(open) {
+  function openPanel(open, showLyrics = false) {
     if (open) {
-      music.show();
+      music.show(showLyrics);
       reflectPanel(true);
     } else if (panel.open) panel.close();
   }
@@ -331,10 +331,23 @@
   }).then((data) => {
     const playlists = Array.isArray(data.playlists) && data.playlists.length
       ? data.playlists : [{id: "k-on", title: "轻音少女", tracks: data.tracks || []}];
-    order = new window.TeaMusicQueue(playlists, read, save, resume);
+    // Shared song links open the lyrics paused, even after a refresh.
+    const sample = new URLSearchParams(location.search).get("lyrics");
+    let start = resume;
+    if (sample) {
+      for (const list of playlists) {
+        const song = list.tracks.find(t => t.lyrics?.length && list.id + "-" + t.number === sample);
+        if (song) {
+          start = {id: song.id, playlist: list.id, time: 0, playing: false};
+          break;
+        }
+      }
+    }
+    order = new window.TeaMusicQueue(playlists, read, save, start);
     music.attach(order);
-    if (order.restored) loadTrack(resume.playing, resume.time);
+    if (order.restored) loadTrack(start.playing, start.time);
     else loadTrack();
+    if (start !== resume) openPanel(true, true);
   }).catch(() => {
     music.unavailable();
     musicStatus.textContent = "请刷新重试，或重新启动预览更新曲库。";
@@ -365,12 +378,14 @@
   // Move only the artwork: the draggable container keeps its position and hit area.
   audio.addEventListener("playing", () => {
     syncPagePlayer();
+    panel.toggleAttribute("data-spinning", !audio.paused);
     pet.classList.add("is-playing");
     if (followBgm) companion.track(order?.current);
   });
   for (const event of ["pause", "ended", "waiting", "emptied", "error"]) {
     audio.addEventListener(event, () => {
       syncPagePlayer();
+      panel.removeAttribute("data-spinning");
       pet.classList.remove("is-playing");
       if (event !== "waiting") companion.stopMusic();
     });
@@ -678,11 +693,14 @@
     }
   }
 
+  let pageMounted = false;
   function pageReady() {
     // The player and audio element persist while Material swaps the page content.
     document.querySelector(".md-header__inner")?.append(tools);
     document.body.dataset.mdColorScheme = theme === "night" ? "slate" : "default";
-    openPanel(false);
+    // The local listening link can open before Material's initial mount.
+    if (pageMounted) openPanel(false);
+    pageMounted = true;
     mountPagePlayer();
     setupCourse();
     scheduleBackToTop();

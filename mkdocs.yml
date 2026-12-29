@@ -195,6 +195,7 @@ extra_javascript:
   - javascripts/music-rhythm.js
   - javascripts/music-shuffle.js
   - javascripts/music-queue.js
+  - javascripts/music-lyrics.js
   - javascripts/music-panel.js
   - javascripts/companion.js
   - javascripts/widgets.js

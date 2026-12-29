@@ -187,6 +187,264 @@
       ]
     },
     {
+      "id": "bocchi",
+      "title": "孤独摇滚",
+      "tracks": [
+        {
+          "id": "bocchi/SICK HACK - ワタシダケユウレイ.mp3",
+          "title": "ワタシダケユウレイ",
+          "number": 1,
+          "src": "assets/music/bocchi/SICK%20HACK%20-%20%E3%83%AF%E3%82%BF%E3%82%B7%E3%83%80%E3%82%B1%E3%83%A6%E3%82%A6%E3%83%AC%E3%82%A4.mp3",
+          "artist": "SICK HACK",
+          "version": "",
+          "duration": 202.632
+        },
+        {
+          "id": "bocchi/結束バンド - カラカラ.mp3",
+          "title": "カラカラ",
+          "number": 2,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E3%82%AB%E3%83%A9%E3%82%AB%E3%83%A9.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 265.221
+        },
+        {
+          "id": "bocchi/結束バンド - 光の中へ.mp3",
+          "title": "光の中へ",
+          "number": 3,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E5%85%89%E3%81%AE%E4%B8%AD%E3%81%B8.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 258.403
+        },
+        {
+          "id": "bocchi/結束バンド - ひみつ基地.mp3",
+          "title": "ひみつ基地",
+          "number": 4,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E3%81%B2%E3%81%BF%E3%81%A4%E5%9F%BA%E5%9C%B0.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 232.333
+        },
+        {
+          "id": "bocchi/結束バンド - 夢を束ねて.mp3",
+          "title": "夢を束ねて",
+          "number": 5,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E5%A4%A2%E3%82%92%E6%9D%9F%E3%81%AD%E3%81%A6.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 302.472
+        },
+        {
+          "id": "bocchi/結束バンド - あのバンド.mp3",
+          "title": "あのバンド",
+          "number": 6,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E3%81%82%E3%81%AE%E3%83%90%E3%83%B3%E3%83%89.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 213.864
+        },
+        {
+          "id": "bocchi/結束バンド - ラブソングが歌えない.mp3",
+          "title": "ラブソングが歌えない",
+          "number": 7,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E3%83%A9%E3%83%96%E3%82%BD%E3%83%B3%E3%82%B0%E3%81%8C%E6%AD%8C%E3%81%88%E3%81%AA%E3%81%84.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 189.074
+        },
+        {
+          "id": "bocchi/結束バンド - フラッシュバッカー.mp3",
+          "title": "フラッシュバッカー",
+          "number": 8,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E3%83%95%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%83%90%E3%83%83%E3%82%AB%E3%83%BC.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 275.54
+        },
+        {
+          "id": "bocchi/結束バンド - ReRe.mp3",
+          "title": "Re:Re:",
+          "number": 9,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20ReRe.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 307.252
+        },
+        {
+          "id": "bocchi/結束バンド - ひとりぼっち東京.mp3",
+          "title": "ひとりぼっち東京",
+          "number": 10,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E3%81%B2%E3%81%A8%E3%82%8A%E3%81%BC%E3%81%A3%E3%81%A1%E6%9D%B1%E4%BA%AC.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 232.307
+        },
+        {
+          "id": "bocchi/結束バンド - ギターと孤独と蒼い惑星 (1).mp3",
+          "title": "ギターと孤独と蒼い惑星 · 单曲版",
+          "number": 11,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E3%82%AE%E3%82%BF%E3%83%BC%E3%81%A8%E5%AD%A4%E7%8B%AC%E3%81%A8%E8%92%BC%E3%81%84%E6%83%91%E6%98%9F%20%281%29.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 229.016
+        },
+        {
+          "id": "bocchi/結束バンド - ギターと孤独と蒼い惑星.mp3",
+          "title": "ギターと孤独と蒼い惑星 · 专辑版",
+          "number": 12,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E3%82%AE%E3%82%BF%E3%83%BC%E3%81%A8%E5%AD%A4%E7%8B%AC%E3%81%A8%E8%92%BC%E3%81%84%E6%83%91%E6%98%9F.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 229.016
+        },
+        {
+          "id": "bocchi/結束バンド - Distortion!!.mp3",
+          "title": "Distortion!!",
+          "number": 13,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20Distortion%21%21.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 203.546
+        },
+        {
+          "id": "bocchi/結束バンド - 忘れてやらない.mp3",
+          "title": "忘れてやらない",
+          "number": 14,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E5%BF%98%E3%82%8C%E3%81%A6%E3%82%84%E3%82%89%E3%81%AA%E3%81%84.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 223.425
+        },
+        {
+          "id": "bocchi/結束バンド - 青春コンプレックス.mp3",
+          "title": "青春コンプレックス",
+          "number": 15,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E9%9D%92%E6%98%A5%E3%82%B3%E3%83%B3%E3%83%97%E3%83%AC%E3%83%83%E3%82%AF%E3%82%B9.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 205.218
+        },
+        {
+          "id": "bocchi/結束バンド - UNITE.mp3",
+          "title": "UNITE",
+          "number": 16,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20UNITE.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 198.792
+        },
+        {
+          "id": "bocchi/結束バンド - milky way.mp3",
+          "title": "milky way",
+          "number": 17,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20milky%20way.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 212.689
+        },
+        {
+          "id": "bocchi/結束バンド - なにが悪い.mp3",
+          "title": "なにが悪い",
+          "number": 18,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E3%81%AA%E3%81%AB%E3%81%8C%E6%82%AA%E3%81%84.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 227.448
+        },
+        {
+          "id": "bocchi/結束バンド - ドッペルゲンガー.mp3",
+          "title": "ドッペルゲンガー",
+          "number": 19,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E3%83%89%E3%83%83%E3%83%9A%E3%83%AB%E3%82%B2%E3%83%B3%E3%82%AC%E3%83%BC.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 219.402
+        },
+        {
+          "id": "bocchi/結束バンド - 今、僕、アンダーグラウンドから.mp3",
+          "title": "今、僕、アンダーグラウンドから",
+          "number": 20,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E4%BB%8A%E3%80%81%E5%83%95%E3%80%81%E3%82%A2%E3%83%B3%E3%83%80%E3%83%BC%E3%82%B0%E3%83%A9%E3%82%A6%E3%83%B3%E3%83%89%E3%81%8B%E3%82%89.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 259.683
+        },
+        {
+          "id": "bocchi/結束バンド - 僕と三原色.mp3",
+          "title": "僕と三原色",
+          "number": 21,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E5%83%95%E3%81%A8%E4%B8%89%E5%8E%9F%E8%89%B2.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 219.768
+        },
+        {
+          "id": "bocchi/結束バンド - 小さな海.mp3",
+          "title": "小さな海",
+          "number": 22,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E5%B0%8F%E3%81%95%E3%81%AA%E6%B5%B7.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 223.948
+        },
+        {
+          "id": "bocchi/結束バンド - 惑う星.mp3",
+          "title": "惑う星",
+          "number": 23,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E6%83%91%E3%81%86%E6%98%9F.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 273.554
+        },
+        {
+          "id": "bocchi/結束バンド - 星座になれたら.mp3",
+          "title": "星座になれたら",
+          "number": 24,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E6%98%9F%E5%BA%A7%E3%81%AB%E3%81%AA%E3%82%8C%E3%81%9F%E3%82%89.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 258.247
+        },
+        {
+          "id": "bocchi/結束バンド - 月並みに輝け.mp3",
+          "title": "月並みに輝け",
+          "number": 25,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E6%9C%88%E4%B8%A6%E3%81%BF%E3%81%AB%E8%BC%9D%E3%81%91.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 247.51
+        },
+        {
+          "id": "bocchi/結束バンド - 秒針少女.mp3",
+          "title": "秒針少女",
+          "number": 26,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E7%A7%92%E9%87%9D%E5%B0%91%E5%A5%B3.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 271.491
+        },
+        {
+          "id": "bocchi/結束バンド - 転がる岩、君に朝が降る.mp3",
+          "title": "転がる岩、君に朝が降る",
+          "number": 27,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E8%BB%A2%E3%81%8C%E3%82%8B%E5%B2%A9%E3%80%81%E5%90%9B%E3%81%AB%E6%9C%9D%E3%81%8C%E9%99%8D%E3%82%8B.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 271.882
+        },
+        {
+          "id": "bocchi/結束バンド - 青い春と西の空.mp3",
+          "title": "青い春と西の空",
+          "number": 28,
+          "src": "assets/music/bocchi/%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89%20-%20%E9%9D%92%E3%81%84%E6%98%A5%E3%81%A8%E8%A5%BF%E3%81%AE%E7%A9%BA.mp3",
+          "artist": "結束バンド",
+          "version": "",
+          "duration": 253.153
+        }
+      ]
+    },
+    {
       "id": "vaundy",
       "title": "Vaundy",
       "tracks": [

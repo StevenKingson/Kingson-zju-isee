@@ -64,7 +64,13 @@
           <button data-view="library" aria-pressed="true">歌单</button>
           <button data-view="liked" aria-pressed="false">我喜欢</button>
           <button data-view="pending" aria-pressed="false">待播<span class="music-pending-count"></span></button>
+          <button data-view="lyrics" aria-pressed="false" hidden>歌词</button>
         </div>
+        <p class="music-lyrics-missing" hidden>这首歌还没有歌词，可以试试下面的歌。</p>
+        <section class="music-lyrics" aria-label="同步歌词" hidden>
+          <div class="music-lyrics-scroll" tabindex="0" aria-label="点击歌词跳转到这一句"></div>
+          <button class="music-lyrics-follow" hidden>${icon("locate")}回到当前</button>
+        </section>
         <div class="music-filters">
           <label class="music-playlist-picker"><select class="music-playlist-select" aria-label="选择歌单" disabled></select>${icon("down")}</label>
           <label class="music-search">${icon("search")}<input type="search" placeholder="搜索全部歌曲或歌手" aria-label="搜索歌曲或歌手" autocomplete="off"></label>
@@ -84,6 +90,7 @@
     const currentTime = find(".music-timeline span"), total = find(".music-timeline span:last-child");
     const play = find(".music-play"), locate = find(".music-locate");
     const tabs = [...panel.querySelectorAll("[data-view]")];
+    const lyrics = window.TeaMusicLyrics({panel, audio, seekTo, make, time});
     let model, view = "library", previousVolume = audio.volume || .4;
 
     function picture(img, src) {
@@ -137,6 +144,11 @@
       const artist = song.artist || song.collection;
       info.append(make("strong", "", version?.[1] || song.title),
         make("small", "", version ? version[2] + " · " + artist : artist));
+      if (song.lyrics?.length && view !== "lyrics") {
+        const tag = make("span", "music-lyrics-tag", "词");
+        tag.title = "有同步歌词";
+        info.lastChild.prepend(tag);
+      }
       const number = view === "pending" ? model.pending.indexOf(song.id) + 1 : song.number;
       const index = make("span", "music-number", String(number ?? "").padStart(2, "0"));
       button.append(index, art, info, make("span", "music-duration", time(song.duration)));
@@ -165,10 +177,19 @@
     }
     function render(preserve = false) {
       if (!model || !panel.open) return;
+      for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
+      updateCount();
+      const reading = view === "lyrics";
+      const cues = reading && model.current?.lyrics;
+      find(".music-filters").hidden = reading;
+      find(".music-lyrics-missing").hidden = !reading || Boolean(cues?.length);
+      list.hidden = Boolean(cues?.length);
+      lyrics.show(cues);
+      if (list.hidden) return;
       const top = list.scrollTop;
       const focused = document.activeElement;
       const focusRow = focused.closest(".music-row");
-      const rows = model.search(view, search.value);
+      const rows = reading ? [...model.songs.values()].filter(s => s.lyrics?.length) : model.search(view, search.value);
       const queued = view === "pending";
       playlist.value = model.playlist.id;
       playlist.parentElement.hidden = view !== "library";
@@ -178,8 +199,6 @@
       find(".music-pending-info").hidden = !queued;
       find(".music-pending-info").textContent = model.mode === "one" ? "单曲循环中，点下一首继续" : "接下来按顺序播放";
       find(".music-clear").hidden = !queued || !rows.length;
-      updateCount();
-      for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
       list.replaceChildren(...rows.map(rowFor));
       if (!rows.length) {
         const empty = make("div", "music-empty");
@@ -204,6 +223,7 @@
       view = next;
       search.value = "";
       render();
+      if (view === "library" || view === "liked") revealSong();
     }
     function revealSong() {
       const row = find(".is-current");
@@ -248,6 +268,7 @@
       }
     }
     function progress(seconds, duration) {
+      lyrics.update(seconds);
       const ready = Number.isFinite(duration) && duration > 0;
       seek.disabled = !ready;
       const ratio = ready ? Math.min(1, seconds / duration) : 0;
@@ -322,6 +343,7 @@
       panel, sync, progress, status: find(".music-status"),
       attach(data) {
         model = data;
+        find('[data-view="lyrics"]').hidden = ![...model.songs.values()].some(s => s.lyrics?.length);
         for (const p of model.playlists) {
           const option = new Option(p.title + " · " + p.tracks.length, p.id);
           option.disabled = !p.tracks.length;
@@ -331,17 +353,18 @@
         sync();
         render();
       },
-      show() {
+      show(showLyrics) {
         panel.hidden = false;
         panel.showModal();
         close.focus({preventScroll: true});
         sync();
-        if (model?.current) locateCurrent();
+        if (showLyrics) browse("lyrics");
+        else if (model?.current && view !== "lyrics") locateCurrent();
         else render();
       },
       changed() {
         render(true);
-        if (panel.open && !search.value && view !== "pending") revealSong();
+        if (panel.open && !search.value && view !== "pending" && view !== "lyrics") revealSong();
       },
       unavailable() { title.textContent = "暂时无法读取曲库"; }
     };

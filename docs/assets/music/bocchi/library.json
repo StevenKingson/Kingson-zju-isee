@@ -1,0 +1,202 @@
+{
+  "id": "bocchi",
+  "title": "孤独摇滚",
+  "tracks": [
+    {
+      "number": 1,
+      "file": "SICK HACK - ワタシダケユウレイ.mp3",
+      "title": "ワタシダケユウレイ",
+      "artist": "SICK HACK",
+      "duration_seconds": 202.632
+    },
+    {
+      "number": 2,
+      "file": "結束バンド - カラカラ.mp3",
+      "title": "カラカラ",
+      "artist": "結束バンド",
+      "duration_seconds": 265.221
+    },
+    {
+      "number": 3,
+      "file": "結束バンド - 光の中へ.mp3",
+      "title": "光の中へ",
+      "artist": "結束バンド",
+      "duration_seconds": 258.403
+    },
+    {
+      "number": 4,
+      "file": "結束バンド - ひみつ基地.mp3",
+      "title": "ひみつ基地",
+      "artist": "結束バンド",
+      "duration_seconds": 232.333
+    },
+    {
+      "number": 5,
+      "file": "結束バンド - 夢を束ねて.mp3",
+      "title": "夢を束ねて",
+      "artist": "結束バンド",
+      "duration_seconds": 302.472
+    },
+    {
+      "number": 6,
+      "file": "結束バンド - あのバンド.mp3",
+      "title": "あのバンド",
+      "artist": "結束バンド",
+      "duration_seconds": 213.864
+    },
+    {
+      "number": 7,
+      "file": "結束バンド - ラブソングが歌えない.mp3",
+      "title": "ラブソングが歌えない",
+      "artist": "結束バンド",
+      "duration_seconds": 189.074
+    },
+    {
+      "number": 8,
+      "file": "結束バンド - フラッシュバッカー.mp3",
+      "title": "フラッシュバッカー",
+      "artist": "結束バンド",
+      "duration_seconds": 275.54
+    },
+    {
+      "number": 9,
+      "file": "結束バンド - ReRe.mp3",
+      "title": "Re:Re:",
+      "artist": "結束バンド",
+      "duration_seconds": 307.252
+    },
+    {
+      "number": 10,
+      "file": "結束バンド - ひとりぼっち東京.mp3",
+      "title": "ひとりぼっち東京",
+      "artist": "結束バンド",
+      "duration_seconds": 232.307
+    },
+    {
+      "number": 11,
+      "file": "結束バンド - ギターと孤独と蒼い惑星 (1).mp3",
+      "title": "ギターと孤独と蒼い惑星 · 单曲版",
+      "artist": "結束バンド",
+      "duration_seconds": 229.016
+    },
+    {
+      "number": 12,
+      "file": "結束バンド - ギターと孤独と蒼い惑星.mp3",
+      "title": "ギターと孤独と蒼い惑星 · 专辑版",
+      "artist": "結束バンド",
+      "duration_seconds": 229.016
+    },
+    {
+      "number": 13,
+      "file": "結束バンド - Distortion!!.mp3",
+      "title": "Distortion!!",
+      "artist": "結束バンド",
+      "duration_seconds": 203.546
+    },
+    {
+      "number": 14,
+      "file": "結束バンド - 忘れてやらない.mp3",
+      "title": "忘れてやらない",
+      "artist": "結束バンド",
+      "duration_seconds": 223.425
+    },
+    {
+      "number": 15,
+      "file": "結束バンド - 青春コンプレックス.mp3",
+      "title": "青春コンプレックス",
+      "artist": "結束バンド",
+      "duration_seconds": 205.218
+    },
+    {
+      "number": 16,
+      "file": "結束バンド - UNITE.mp3",
+      "title": "UNITE",
+      "artist": "結束バンド",
+      "duration_seconds": 198.792
+    },
+    {
+      "number": 17,
+      "file": "結束バンド - milky way.mp3",
+      "title": "milky way",
+      "artist": "結束バンド",
+      "duration_seconds": 212.689
+    },
+    {
+      "number": 18,
+      "file": "結束バンド - なにが悪い.mp3",
+      "title": "なにが悪い",
+      "artist": "結束バンド",
+      "duration_seconds": 227.448
+    },
+    {
+      "number": 19,
+      "file": "結束バンド - ドッペルゲンガー.mp3",
+      "title": "ドッペルゲンガー",
+      "artist": "結束バンド",
+      "duration_seconds": 219.402
+    },
+    {
+      "number": 20,
+      "file": "結束バンド - 今、僕、アンダーグラウンドから.mp3",
+      "title": "今、僕、アンダーグラウンドから",
+      "artist": "結束バンド",
+      "duration_seconds": 259.683
+    },
+    {
+      "number": 21,
+      "file": "結束バンド - 僕と三原色.mp3",
+      "title": "僕と三原色",
+      "artist": "結束バンド",
+      "duration_seconds": 219.768
+    },
+    {
+      "number": 22,
+      "file": "結束バンド - 小さな海.mp3",
+      "title": "小さな海",
+      "artist": "結束バンド",
+      "duration_seconds": 223.948
+    },
+    {
+      "number": 23,
+      "file": "結束バンド - 惑う星.mp3",
+      "title": "惑う星",
+      "artist": "結束バンド",
+      "duration_seconds": 273.554
+    },
+    {
+      "number": 24,
+      "file": "結束バンド - 星座になれたら.mp3",
+      "title": "星座になれたら",
+      "artist": "結束バンド",
+      "duration_seconds": 258.247
+    },
+    {
+      "number": 25,
+      "file": "結束バンド - 月並みに輝け.mp3",
+      "title": "月並みに輝け",
+      "artist": "結束バンド",
+      "duration_seconds": 247.51
+    },
+    {
+      "number": 26,
+      "file": "結束バンド - 秒針少女.mp3",
+      "title": "秒針少女",
+      "artist": "結束バンド",
+      "duration_seconds": 271.491
+    },
+    {
+      "number": 27,
+      "file": "結束バンド - 転がる岩、君に朝が降る.mp3",
+      "title": "転がる岩、君に朝が降る",
+      "artist": "結束バンド",
+      "duration_seconds": 271.882
+    },
+    {
+      "number": 28,
+      "file": "結束バンド - 青い春と西の空.mp3",
+      "title": "青い春と西の空",
+      "artist": "結束バンド",
+      "duration_seconds": 253.153
+    }
+  ]
+}
