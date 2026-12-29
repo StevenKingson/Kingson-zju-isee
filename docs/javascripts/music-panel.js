@@ -158,6 +158,7 @@
         if (song === model.current && view !== "pending" && model.fromLikes === (view === "liked")
             && (model.fromLikes || song.playlist === model.playlist.id)) return playPause();
         model.select(song, view);
+        if (view === "library") playlist.value = song.playlist;
         load();
       });
       const like = make("button", "music-like");
@@ -190,9 +191,9 @@
       const top = list.scrollTop;
       const focused = document.activeElement;
       const focusRow = focused.closest(".music-row");
-      const rows = reading ? [...model.songs.values()].filter(s => s.lyrics?.length) : model.search(view, search.value);
+      const rows = reading ? [...model.songs.values()].filter(s => s.lyrics?.length)
+        : model.search(view, search.value, playlist.value);
       const queued = view === "pending";
-      playlist.value = model.playlist.id;
       playlist.parentElement.hidden = view !== "library";
       search.parentElement.hidden = queued;
       search.placeholder = view === "liked" ? "搜喜欢的歌" : "搜歌名或歌手";
@@ -239,6 +240,7 @@
     function locateCurrent() {
       if (!model?.current) return;
       const song = model.current;
+      playlist.value = song.playlist;
       browse(model.fromLikes && model.liked.includes(song.id) ? "liked" : "library");
       if (!find(".is-current")) {
         search.value = song.title;
@@ -308,14 +310,8 @@
     viewport?.addEventListener("resize", fitSearch);
     viewport?.addEventListener("scroll", fitSearch);
     panel.addEventListener("close", () => panel.removeAttribute("data-keyboard"));
-    playlist.addEventListener("change", () => {
-      const autoplay = !audio.paused;
-      search.value = "";
-      model.switchPlaylist(playlist.value);
-      list.scrollTop = 0;
-      load(autoplay);
-      locateCurrent();
-    });
+    // The picker only filters the library. Selecting a track changes playback.
+    playlist.addEventListener("change", () => browse("library"));
     favorite.addEventListener("click", () => toggleLike(model.current));
     find(".music-clear").addEventListener("click", () => {
       model.pending.length = 0;
@@ -350,6 +346,7 @@
           option.disabled = !p.tracks.length;
           playlist.add(option);
         }
+        playlist.value = model.playlist.id;
         playlist.disabled = !model.songs.size;
         sync();
         render();

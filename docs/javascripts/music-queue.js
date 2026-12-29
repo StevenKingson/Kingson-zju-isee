@@ -47,11 +47,14 @@
         id: this.current?.id, pending: this.pending};
     }
 
-    search(view, query) {
+    search(view, query, playlistId = this.playlist.id) {
       const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
       if (view === "pending") return this.pending.map(id => this.songs.get(id));
+      if (view === "library" && !terms.length) {
+        return this.playlists.find(p => p.id === playlistId)?.tracks ?? this.playlist.tracks;
+      }
       const rows = view === "liked" ? this.liked.map(id => this.songs.get(id))
-        : terms.length ? [...this.songs.values()] : this.playlist.tracks;
+        : [...this.songs.values()];
       if (!terms.length) return rows;
       return rows.filter(song => {
         const label = normalize([song.title, song.artist, song.collection, song.version].join(" "));
@@ -113,17 +116,6 @@
       const {bag, store} = this.shuffleBag();
       bag.consume(song.id);
       store();
-    }
-
-    switchPlaylist(id) {
-      const list = this.playlists.find(p => p.id === id);
-      if (!list?.tracks.length) return;
-      this.remember();
-      this.playlist = list;
-      this.fromLikes = false;
-      this.cursor = null;
-      this.save("tea-playlist", id);
-      this.advance();
     }
 
     advance() {
