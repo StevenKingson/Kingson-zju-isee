@@ -18,6 +18,22 @@
     const pane = panel.querySelector(".music-lyrics");
     const scroll = pane.querySelector(".music-lyrics-scroll");
     const follow = pane.querySelector(".music-lyrics-follow");
+    const toggle = panel.querySelector(".music-lyrics-toggle");
+    const preference = "tea-music-translation";
+    let bilingual = true;
+    try { bilingual = localStorage.getItem(preference) !== "off"; } catch {}
+    function applyTranslation() {
+      pane.classList.toggle("music-original-only", !bilingual);
+      toggle.setAttribute("aria-pressed", String(bilingual));
+      toggle.title = bilingual ? "隐藏中文译文" : "显示中文译文";
+    }
+    applyTranslation();
+    toggle.addEventListener("click", () => {
+      bilingual = !bilingual;
+      applyTranslation();
+      try { localStorage.setItem(preference, bilingual ? "on" : "off"); } catch {}
+      resume();
+    });
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let source, cues, active, timer;
 
@@ -62,6 +78,7 @@
         if (!cues) return;
         clearTimeout(timer);
         pane.hidden = true;
+        toggle.hidden = true;
         cues = source = null;
         scroll.replaceChildren();
         return;
@@ -72,7 +89,8 @@
       active = null;
       follow.hidden = true;
       pane.hidden = false;
-      const rows = cues.map(([ms, text], index) => {
+      toggle.hidden = !lines.some(line => line[2]);
+      const rows = cues.map(([ms, text, translation], index) => {
         if (!text) {
           const next = cues[index + 1];
           const gap = make("div", "music-lyric-gap", !index ? "前奏" : next ? "间奏" : "尾奏");
@@ -81,6 +99,7 @@
           return gap;
         }
         const row = make("button", "music-lyric-line", text);
+        if (translation) row.append(make("small", "music-lyric-translation", translation));
         row.title = "跳到 " + time(ms / 1000);
         row.tabIndex = -1;
         function jump() {

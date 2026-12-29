@@ -65,6 +65,7 @@
           <button data-view="liked" aria-pressed="false">我喜欢</button>
           <button data-view="pending" aria-pressed="false">待播<span class="music-pending-count"></span></button>
           <button data-view="lyrics" aria-pressed="false" hidden>歌词</button>
+          <button class="music-lyrics-toggle" aria-label="显示中文译文" aria-pressed="true" hidden>译</button>
         </div>
         <p class="music-lyrics-missing" hidden>这首歌还没有歌词，可以试试下面的歌。</p>
         <section class="music-lyrics" aria-label="同步歌词" hidden>

@@ -31,7 +31,7 @@ class LyricTests(unittest.TestCase):
                          [[0, "A"], [1840, "B"]])
         self.assertEqual(music.parse_lrc("[offset:-150]\n[00:01.071]A"), [[1221, "A"]])
 
-    def test_original_only_without_timed_title_or_opening_credits(self):
+    def test_translations_follow_only_matching_original_lines_after_credits(self):
         with TemporaryDirectory() as directory:
             folder = Path(directory) / "scripts/music-lyrics"
             folder.mkdir(parents=True)
@@ -40,11 +40,16 @@ class LyricTests(unittest.TestCase):
             (folder / "A.zh.lrc").write_text("[00:04.234]译文", encoding="utf-8")
             music.attach_lyrics(config, track)
             self.assertNotIn("lyrics", track)
+            (folder / "A.zh.lrc").unlink()
             (folder / "A.lrc").write_text(
                 "[00:00]Song - Band\n[00:01]词：Band\n[00:02]曲：Band\n[00:03]\n"
                 "[00:04.234]A\n[00:05]\n[00:06]Song - Band", encoding="utf-8")
             music.attach_lyrics(config, track)
             self.assertEqual(track["lyrics"], [[4234, "A"], [5000, ""], [6000, "Song - Band"]])
+            (folder / "A.zh.lrc").write_text(
+                "[00:04.234]译文\n[00:05]空白处\n[00:06.001]错位", encoding="utf-8")
+            music.attach_lyrics(config, track)
+            self.assertEqual(track["lyrics"], [[4234, "A", "译文"], [5000, ""], [6000, "Song - Band"]])
 
     def test_published_tracks_match_by_path_and_ignore_private_preview(self):
         with TemporaryDirectory() as directory:

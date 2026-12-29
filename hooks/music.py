@@ -56,6 +56,12 @@ def attach_lyrics(config, track):
                     re.match(r"^(?:作?[词詞曲]|[编編]曲)\s*[:：]", cues[0][1])):
         cues.pop(0)
     if cues:
+        translated = source.with_suffix(".zh.lrc")
+        if translated.is_file():
+            chinese = dict(parse_lrc(translated.read_text(encoding="utf-8-sig")))
+            for cue in cues:
+                if cue[1] and chinese.get(cue[0]):
+                    cue.append(chinese[cue[0]])
         track["lyrics"] = cues
 
 

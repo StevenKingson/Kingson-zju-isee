@@ -251,6 +251,29 @@ html[data-tea-theme="night"] .tea-music-panel {
   white-space: nowrap;
 }
 .music-tabs [aria-pressed=true] { color: var(--player-accent); font-weight: 700; }
+.music-tabs .music-lyrics-toggle {
+  align-self: center;
+  margin-left: auto;
+  min-width: 32px;
+  min-height: 32px;
+  border: 1px solid var(--player-line);
+  border-radius: 9px;
+  font-size: 14px;
+}
+.music-tabs .music-lyrics-toggle[aria-pressed=true] {
+  border-color: currentColor;
+  background: var(--player-hover);
+}
+.music-tabs:has(.music-lyrics-toggle:not([hidden])) { gap: clamp(8px, 3vw, 20px); }
+.music-lyric-translation {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(13px, 1vw, 15px);
+  font-weight: 400;
+  line-height: 1.55;
+}
+.music-original-only .music-lyric-translation { display: none; }
+.music-lyric-line[aria-current] .music-lyric-translation { font-weight: 500; }
 .music-tabs [data-view][aria-pressed=true]::after {
   content: ""; height: 3px; position: absolute; bottom: -1px; inset-inline: 0;
   background: currentColor; border-radius: 3px;
